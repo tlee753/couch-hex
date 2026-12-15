@@ -145,7 +145,7 @@ function renderBoard(svg, st, opts = {}) {
       return `${X(hex.x + (v.x - hex.x) * 0.96)},${X(hex.y + (v.y - hex.y) * 0.96)}`;
     }).join(' ');
     const glow = opts.glowDice && sum && hex.number === sum && st.rolled;
-    h += `<polygon points="${pts}" fill="${t.color}" ${glow ? 'stroke="#fff36b" stroke-width="6" stroke-linejoin="round"' : ''}/>`;
+    h += `<polygon points="${pts}" fill="${t.color}" ${glow ? 'stroke="#00e5ff" stroke-width="6" stroke-linejoin="round"' : ''}/>`;
     h += `<text x="${X(hex.x)}" y="${X(hex.y - 0.52)}" font-size="${0.4 * S}" text-anchor="middle" dominant-baseline="central" opacity="0.85">${t.icon}</text>`;
     if (hex.number) {
       const hot = hex.number === 6 || hex.number === 8;
