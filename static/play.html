@@ -11,6 +11,7 @@
   <div id="joinScreen" class="join" hidden>
     <h2 style="margin:0">Couch Hex</h2>
     <input id="name" placeholder="Your name" maxlength="16" autocomplete="off">
+    <div id="joinColors" class="swatches"></div>
     <button id="joinBtn">Join game</button>
   </div>
   <div id="gameScreen" hidden>
@@ -56,11 +57,25 @@ function isMyTurn(s) {
   return s.me && s.current === s.me.index && !['lobby', 'game_over'].includes(s.phase.kind);
 }
 
+let pickedColor = localStorage.getItem('couchhex-color');
+
+// Color picker. Colors held by other players are disabled.
+function swatchesHtml(current) {
+  const mine = st.me ? st.players[st.me.index].color : null;
+  return (st.colors || []).map((c) => {
+    const taken = st.players.some((p) => p.color === c && p.color !== mine);
+    return `<button class="swatch ${c === current ? 'active' : ''}" data-act="color" data-c="${c}"
+      style="background:${c}" ${taken ? 'disabled' : ''} aria-label="color ${c}"></button>`;
+  }).join('');
+}
+
 $('joinBtn').onclick = () => {
   const name = $('name').value.trim();
   if (!name) return toast('Enter a name');
   localStorage.setItem('couchhex-name', name);
-  send('join', { name });
+  const free = st && st.colors.filter((c) => !st.players.some((p) => p.color === c));
+  const color = free && free.includes(pickedColor) ? pickedColor : undefined;
+  send('join', color ? { name, color } : { name });
 };
 $('name').addEventListener('keydown', (e) => e.key === 'Enter' && $('joinBtn').click());
 
@@ -94,7 +109,12 @@ function render() {
   const joined = !!me;
   $('joinScreen').hidden = joined || ph !== 'lobby';
   $('gameScreen').hidden = !joined && ph === 'lobby';
-  if (!joined && ph === 'lobby') return;
+  if (!joined && ph === 'lobby') {
+    const free = (st.colors || []).filter((c) => !st.players.some((p) => p.color === c));
+    if (!free.includes(pickedColor)) pickedColor = free[0] || null;
+    $('joinColors').innerHTML = swatchesHtml(pickedColor);
+    return;
+  }
 
   const m = boardMode();
   const legal = me ? me.legal : {};
@@ -128,7 +148,9 @@ function render() {
 
   let c = '';
   if (ph === 'lobby') {
-    c += `<p class="muted">You're in! Waiting for the game to start on the TV.</p>${othersHtml()}
+    c += `<p class="muted">You're in! Waiting for the game to start on the TV.</p>
+      <h3>Your color</h3><div class="swatches">${swatchesHtml(p.color)}</div>
+      ${othersHtml()}
       <div class="row"><button class="secondary" data-act="leave">Leave</button></div>`;
     $('controls').innerHTML = c;
     return;
@@ -148,8 +170,7 @@ function render() {
     `<div class="rcard ${me.hand[i] ? '' : 'zero'}"><div class="i">${RES_ICON[r]}</div><div class="n">${me.hand[i]}</div></div>`).join('')}</div>`;
   c += devCards();
   c += `<h3>Players</h3>${othersHtml()}`;
-  c += `<h3>Costs</h3><div class="muted" style="font-size:14px;line-height:1.7">
-    Road: 🌲🧱 · Settlement: 🌲🧱🐑🌾 · City: 🌾🌾🪨🪨🪨 · Dev card: 🐑🌾🪨</div>`;
+  c += `<h3>Costs</h3>${costsHtml()}`;
   $('controls').innerHTML = c;
 }
 
@@ -268,9 +289,24 @@ function devCards() {
 }
 
 function othersHtml() {
-  return `<div class="others">${st.players.map((p, i) => `<div class="${i === st.current && st.phase.kind !== 'lobby' ? 'cur' : ''}">
-    <span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}
-    <span class="muted">${p.vp} VP · 🃏${p.cards} · 📜${p.dev_cards} · ⚔️${p.knights}</span></div>`).join('')}</div>`;
+  const lobby = st.phase.kind === 'lobby';
+  const rows = st.players.map((p, i) => `<tr class="${i === st.current && !lobby ? 'cur' : ''}">
+    <td class="name"><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>
+    <td>${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td><td>${p.knights}</td><td>${p.road_length}</td></tr>`).join('');
+  return `<table class="others"><thead><tr><th>Player</th><th title="Victory points">🏆</th><th title="Resource cards">🃏</th>
+    <th title="Dev cards">📜</th><th title="Knights played">⚔️</th><th title="Longest road">🛣️</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+const COSTS = [
+  ['Road', ['wood', 'brick']],
+  ['Settlement', ['wood', 'brick', 'wool', 'grain']],
+  ['City', ['grain', 'grain', 'ore', 'ore', 'ore']],
+  ['Dev card', ['wool', 'grain', 'ore']],
+];
+
+function costsHtml() {
+  return `<div class="costs">${COSTS.map(([label, res]) => `<div class="cost"><span class="label">${label}</span>
+    <span class="bubbles">${res.map((r) => `<span class="bubble" style="background:${PORT_STYLE[r].fill}">${RES_ICON[r]}</span>`).join('')}</span></div>`).join('')}</div>`;
 }
 
 // ------------------------------------------------------------- actions
@@ -283,6 +319,11 @@ document.body.addEventListener('click', (e) => {
   const i = d.i != null ? +d.i : null;
   switch (d.act) {
     case 'leave': send('leave'); break;
+    case 'color':
+      pickedColor = d.c;
+      localStorage.setItem('couchhex-color', d.c);
+      if (st.me) send('join', { name: st.players[st.me.index].name, color: d.c });
+      break;
     case 'claim': send('claim', { seat: i }); break;
     case 'roll': send('roll'); break;
     case 'end': send('end_turn'); panel = null; break;

@@ -10,6 +10,15 @@ const TERRAIN = {
   mountains: { color: '#8b919c', icon: '🪨' },
   desert: { color: '#dccb9c', icon: '🏜️' },
 };
+// port colors match the terrain that produces the resource
+const PORT_STYLE = {
+  wood: { fill: TERRAIN.forest.color, text: '#fff' },
+  brick: { fill: TERRAIN.hills.color, text: '#fff' },
+  wool: { fill: TERRAIN.pasture.color, text: '#1a1a1a' },
+  grain: { fill: TERRAIN.fields.color, text: '#1a1a1a' },
+  ore: { fill: TERRAIN.mountains.color, text: '#1a1a1a' },
+};
+const PORT_GENERIC = { fill: '#f6ecd2', text: '#333' };
 const DEV_NAMES = {
   knight: 'Knight',
   victory_point: 'Victory Point',
@@ -87,13 +96,18 @@ function diceSvg(n, size = 56) {
   return `<svg class="die" width="${size}" height="${size}" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="7"/>${dots}</svg>`;
 }
 
+// Dark pieces get a light outline so they don't vanish.
+function outlineFor(color) {
+  return color === '#1a1a1a' ? '#e8e8e8' : '#111';
+}
+
 function houseShape(x, y, color, city) {
   const s = 0.2 * S;
   const pts = city
     ? [[-1.3, 0.8], [-1.3, -0.3], [-0.65, -1], [0, -0.3], [0, -0.15], [1.2, -0.15], [1.2, 0.8]]
     : [[-1, 0.75], [-1, -0.2], [0, -1], [1, -0.2], [1, 0.75]];
   const d = pts.map(([px, py]) => `${(x + px * s).toFixed(1)},${(y + py * s).toFixed(1)}`).join(' ');
-  return `<polygon points="${d}" fill="${color}" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>`;
+  return `<polygon points="${d}" fill="${color}" stroke="${outlineFor(color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
 }
 
 // opts: { vertices, edges, hexes: arrays of highlighted ids; onPick(kind, id); glowDice }
@@ -104,18 +118,11 @@ function renderBoard(svg, st, opts = {}) {
   svg.setAttribute('viewBox', `${-5.9 * S} ${-5.15 * S} ${11.8 * S} ${10.3 * S}`);
   let h = '';
 
-  // sea
-  const seaR = 5.6;
-  const sea = [0, 1, 2, 3, 4, 5].map((k) => {
-    const a = (Math.PI / 3) * k;
-    return `${X(seaR * Math.cos(a))},${X(seaR * Math.sin(a))}`;
-  }).join(' ');
-  h += `<polygon points="${sea}" fill="#2a6f9e" stroke="#e8d9a8" stroke-width="10" stroke-linejoin="round"/>`;
-
   // ports (under the hexes so the dock lines tuck in)
   for (const p of b.ports) {
+    const ps = PORT_STYLE[p.resource] || PORT_GENERIC;
     for (const vi of p.vertices) {
-      h += `<line x1="${X(p.x)}" y1="${X(p.y)}" x2="${X(V[vi].x)}" y2="${X(V[vi].y)}" stroke="#d9c38f" stroke-width="7" stroke-linecap="round"/>`;
+      h += `<line x1="${X(p.x)}" y1="${X(p.y)}" x2="${X(V[vi].x)}" y2="${X(V[vi].y)}" stroke="${ps.fill}" stroke-width="7" stroke-linecap="round"/>`;
     }
   }
 
@@ -144,12 +151,13 @@ function renderBoard(svg, st, opts = {}) {
 
   // port badges
   for (const p of b.ports) {
-    h += `<circle cx="${X(p.x)}" cy="${X(p.y)}" r="${0.3 * S}" fill="#f6ecd2" stroke="#7a6a48" stroke-width="2"/>`;
+    const ps = PORT_STYLE[p.resource] || PORT_GENERIC;
+    h += `<circle cx="${X(p.x)}" cy="${X(p.y)}" r="${0.3 * S}" fill="${ps.fill}" stroke="#00000088" stroke-width="2"/>`;
     if (p.resource) {
       h += `<text x="${X(p.x)}" y="${X(p.y - 0.09)}" font-size="${0.22 * S}" text-anchor="middle" dominant-baseline="central">${RES_ICON[p.resource]}</text>`;
-      h += `<text x="${X(p.x)}" y="${X(p.y + 0.17)}" font-size="${0.15 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#333">2:1</text>`;
+      h += `<text x="${X(p.x)}" y="${X(p.y + 0.17)}" font-size="${0.15 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${ps.text}">2:1</text>`;
     } else {
-      h += `<text x="${X(p.x)}" y="${X(p.y)}" font-size="${0.2 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#333">3:1</text>`;
+      h += `<text x="${X(p.x)}" y="${X(p.y)}" font-size="${0.2 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${ps.text}">3:1</text>`;
     }
   }
 
@@ -161,7 +169,7 @@ function renderBoard(svg, st, opts = {}) {
     const k = 0.14;
     const x1 = a.x + (c.x - a.x) * k, y1 = a.y + (c.y - a.y) * k;
     const x2 = c.x + (a.x - c.x) * k, y2 = c.y + (a.y - c.y) * k;
-    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="#111" stroke-width="${0.17 * S}" stroke-linecap="round"/>`;
+    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${outlineFor(st.players[owner].color)}" stroke-width="${0.17 * S}" stroke-linecap="round"/>`;
     h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${st.players[owner].color}" stroke-width="${0.11 * S}" stroke-linecap="round"/>`;
   });
 

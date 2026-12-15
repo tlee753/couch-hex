@@ -10,7 +10,8 @@ use std::collections::HashMap;
 
 pub type Hand = [u32; 5];
 
-const COLORS: [&str; 4] = ["#d94141", "#3b7dd8", "#f0f0f0", "#ef8a1f"];
+/// Red, navy, white, orange, magenta, black.
+const COLORS: [&str; 6] = ["#d94141", "#1e3a8a", "#f0f0f0", "#ef8a1f", "#d63fb8", "#1a1a1a"];
 const MAX_PLAYERS: usize = 4;
 const WIN_VP: u32 = 10;
 const COST_ROAD: Hand = [1, 1, 0, 0, 0];
@@ -135,7 +136,12 @@ pub struct Trade {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Action {
-    Join { name: String },
+    Join {
+        name: String,
+        /// One of `COLORS`; omitted means "first free one".
+        #[serde(default)]
+        color: Option<String>,
+    },
     /// Take over a disconnected player's seat (e.g. their phone died).
     Claim { seat: usize },
     Leave,
@@ -295,7 +301,7 @@ impl Game {
     pub fn apply(&mut self, token: Option<&str>, action: Action) -> R {
         let me = token.and_then(|t| self.players.iter().position(|p| p.token == t));
         match action {
-            Action::Join { name } => {
+            Action::Join { name, color } => {
                 let Some(token) = token else {
                     return err("Only player devices can join");
                 };
@@ -303,7 +309,27 @@ impl Game {
                 if name.is_empty() {
                     return err("Enter a name");
                 }
+                let taken = |c: &str| {
+                    self.players
+                        .iter()
+                        .enumerate()
+                        .any(|(i, p)| Some(i) != me && p.color == c)
+                };
+                if let Some(c) = &color {
+                    if !COLORS.contains(&c.as_str()) {
+                        return err("That's not one of the colors");
+                    }
+                    if taken(c) {
+                        return err("Someone else already has that color");
+                    }
+                }
                 if let Some(i) = me {
+                    if let Some(c) = color {
+                        if !matches!(self.phase, Phase::Lobby) {
+                            return err("Colors can only change before the game starts");
+                        }
+                        self.players[i].color = c;
+                    }
                     self.players[i].name = name;
                     return Ok(());
                 }
@@ -313,12 +339,14 @@ impl Game {
                 if self.players.len() >= MAX_PLAYERS {
                     return err("The game is full");
                 }
-                let color = COLORS
-                    .iter()
-                    .find(|c| !self.players.iter().any(|p| p.color == **c))
-                    .copied()
-                    .unwrap_or(COLORS[0])
-                    .to_string();
+                let color = color.unwrap_or_else(|| {
+                    COLORS
+                        .iter()
+                        .find(|c| !taken(c))
+                        .copied()
+                        .unwrap_or(COLORS[0])
+                        .to_string()
+                });
                 self.note(format!("{name} joined."));
                 self.players.push(Player::new(name, color, token.to_string()));
                 Ok(())
@@ -1201,6 +1229,7 @@ impl Game {
             "buildings": self.buildings,
             "roads": self.roads,
             "players": players,
+            "colors": COLORS,
             "bank": self.bank,
             "dev_left": self.dev_deck.len(),
             "longest_road": self.longest_road,
@@ -1227,7 +1256,7 @@ mod tests {
             let mut g = Game::new();
             let tokens: Vec<String> = (0..n).map(|i| format!("t{i}")).collect();
             for (i, t) in tokens.iter().enumerate() {
-                g.apply(Some(t), Action::Join { name: format!("P{i}") }).unwrap();
+                g.apply(Some(t), Action::Join { name: format!("P{i}"), color: None }).unwrap();
             }
             g.apply(None, Action::Start).unwrap();
 
@@ -1307,12 +1336,29 @@ mod tests {
         }
     }
 
+    /// Players can pick a free color, change it in the lobby, but not steal one.
+    #[test]
+    fn color_choice() {
+        let mut g = Game::new();
+        let join = |name: &str, c: Option<&str>| Action::Join { name: name.into(), color: c.map(String::from) };
+        g.apply(Some("a"), join("A", Some("#d63fb8"))).unwrap();
+        assert_eq!(g.players[0].color, "#d63fb8");
+        assert!(g.apply(Some("b"), join("B", Some("#d63fb8"))).is_err());
+        assert!(g.apply(Some("b"), join("B", Some("#123456"))).is_err());
+        g.apply(Some("b"), join("B", None)).unwrap();
+        assert_eq!(g.players[1].color, COLORS[0]);
+        g.apply(Some("a"), join("A", Some("#1a1a1a"))).unwrap();
+        assert_eq!(g.players[0].color, "#1a1a1a");
+        g.apply(None, Action::Start).unwrap();
+        assert!(g.apply(Some("a"), join("A", Some("#d63fb8"))).is_err());
+    }
+
     /// A game saved mid-play loads back identically.
     #[test]
     fn save_round_trip() {
         let mut g = Game::new();
         for t in ["a", "b", "c"] {
-            g.apply(Some(t), Action::Join { name: t.to_uppercase() }).unwrap();
+            g.apply(Some(t), Action::Join { name: t.to_uppercase(), color: None }).unwrap();
         }
         g.apply(None, Action::Start).unwrap();
         // Play through setup so there are pieces, cards and log lines.
@@ -1350,7 +1396,7 @@ mod tests {
     fn undo_restores_and_respects_checkpoints() {
         let mut g = Game::new();
         for t in ["a", "b"] {
-            g.apply(Some(t), Action::Join { name: t.to_uppercase() }).unwrap();
+            g.apply(Some(t), Action::Join { name: t.to_uppercase(), color: None }).unwrap();
         }
         g.apply(None, Action::Start).unwrap();
         assert!(g.apply(None, Action::Undo).is_err(), "nothing to undo at start");

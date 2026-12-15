@@ -29,7 +29,7 @@
     <div class="status" id="status"></div>
     <button class="undo" id="undo" hidden></button>
     <div class="dice" id="dice"></div>
-    <div id="players" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="players"></div>
     <div id="trade"></div>
     <div class="log" id="log"></div>
     <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
@@ -79,15 +79,18 @@ function render() {
     ? `${diceSvg(st.dice[0])}${diceSvg(st.dice[1])}<span>${st.dice[0] + st.dice[1]}</span>`
     : '';
 
-  $('players').innerHTML = st.players.map((p, i) => `
-    <div class="pcard ${i === st.current && ph !== 'lobby' ? 'current' : ''}" style="border-color:${p.color}">
-      <div class="top"><span>${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</span><span>${p.vp} VP</span></div>
-      <div class="stats">
-        <span>🃏 ${p.cards}</span><span>📜 ${p.dev_cards}</span><span>⚔️ ${p.knights}</span><span>🛤️ ${p.road_length}</span>
-        ${st.longest_road === i ? '<span class="badge">Longest Road</span>' : ''}
-        ${st.largest_army === i ? '<span class="badge">Largest Army</span>' : ''}
-      </div>
-    </div>`).join('');
+  // Longest Road / Largest Army holders get their number in a gold bubble.
+  const award = (on, v, title) => (on ? `<span class="award" title="${title}">${v}</span>` : v);
+  $('players').innerHTML = `<table class="ptable"><thead><tr><th>Player</th>
+    <th title="Victory points">🏆</th><th title="Resource cards">🃏</th><th title="Dev cards">📜</th>
+    <th title="Knights played">⚔️</th><th title="Longest road">🛤️</th></tr></thead><tbody>
+    ${st.players.map((p, i) => `<tr class="${i === st.current && ph !== 'lobby' ? 'current' : ''}">
+      <td class="name" style="border-left-color:${p.color}"><span class="dot" style="background:${p.color}"></span>
+        ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>
+      <td class="vp">${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td>
+      <td>${award(st.largest_army === i, p.knights, 'Largest Army')}</td>
+      <td>${award(st.longest_road === i, p.road_length, 'Longest Road')}</td></tr>`).join('')}
+    </tbody></table>`;
 
   const t = st.trade;
   $('trade').innerHTML = t ? `<div class="trade"><b>${esc(st.players[t.from].name)}</b> offers ${handText(t.give)} for ${handText(t.want)}</div>` : '';
