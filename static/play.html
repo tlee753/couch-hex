@@ -249,7 +249,7 @@ function tradePanel() {
   const canBank = bg != null && bt != null && bg !== bt && me.hand[bg] >= me.ratios[bg] && st.bank[bt] > 0;
   const own = st.trade && st.trade.from === me.index;
   return `<div class="panel">
-    <b>Bank / port trade</b>
+    <b>Bank / Port</b>
     <div class="muted" style="margin:4px 0">Give:</div>
     <div class="pick">${RES.map((r, i) => `<button data-act="bankgive" data-i="${i}" class="${bg === i ? 'active' : ''}" ${me.hand[i] >= me.ratios[i] ? '' : 'disabled'}>${RES_ICON[r]}<small>${me.ratios[i]}:1</small></button>`).join('')}</div>
     <div class="muted" style="margin:4px 0">Get:</div>
@@ -257,7 +257,7 @@ function tradePanel() {
     <div class="row"><button data-act="bank" ${canBank ? '' : 'disabled'}>Trade with bank</button></div>
   </div>
   <div class="panel">
-    <b>Offer to players</b>
+    <b>Player offer</b>
     <div class="muted" style="margin:4px 0">You give:</div>${counter('give', ui.give, me.hand)}
     <div class="muted" style="margin:4px 0">You want:</div>${counter('want', ui.want)}
     <div class="row">
