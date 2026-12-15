@@ -1,5 +1,10 @@
+// Release builds on Windows run without a console window; the tray icon is the UI.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod board;
 mod game;
+#[cfg(windows)]
+mod windows;
 
 use axum::{
     Router,
@@ -32,20 +37,59 @@ impl AppState {
     }
 }
 
-#[tokio::main]
-async fn main() {
-    let port: u16 = std::env::var("PORT")
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(3000);
-    let ip = local_ip_address::local_ip()
-        .map(|i| i.to_string())
-        .unwrap_or_else(|_| "localhost".into());
-    let join_url = format!("http://{ip}:{port}/play");
+/// Where the server listens and saves, read from the environment.
+pub struct Config {
+    pub port: u16,
+    pub ip: String,
+    pub save_path: PathBuf,
+}
 
-    let save_path = PathBuf::from(
-        std::env::var("SAVE_FILE").unwrap_or_else(|_| "couch-hex-save.json".into()),
-    );
+impl Config {
+    fn from_env() -> Self {
+        let port = std::env::var("PORT")
+            .ok()
+            .and_then(|p| p.parse().ok())
+            .unwrap_or(3000);
+        let ip = local_ip_address::local_ip()
+            .map(|i| i.to_string())
+            .unwrap_or_else(|_| "localhost".into());
+        let save_path = PathBuf::from(
+            std::env::var("SAVE_FILE").unwrap_or_else(|_| "couch-hex-save.json".into()),
+        );
+        Config { port, ip, save_path }
+    }
+    pub fn table_url(&self) -> String {
+        format!("http://{}:{}/", self.ip, self.port)
+    }
+    pub fn join_url(&self) -> String {
+        format!("http://{}:{}/play", self.ip, self.port)
+    }
+}
+
+fn main() {
+    let cfg = Config::from_env();
+    #[cfg(windows)]
+    windows::run(cfg);
+    #[cfg(not(windows))]
+    {
+        let rt = tokio::runtime::Runtime::new().expect("failed to start the async runtime");
+        if let Err(e) = rt.block_on(serve(cfg, shutdown_signal(), || {})) {
+            eprintln!("{e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+/// Run the game server until `shutdown` resolves, then save. `on_ready` runs
+/// once the port is bound.
+pub async fn serve(
+    cfg: Config,
+    shutdown: impl std::future::Future<Output = ()> + Send + 'static,
+    on_ready: impl FnOnce(),
+) -> Result<(), String> {
+    let Config { port, ref ip, ref save_path } = cfg;
+    let save_path = save_path.clone();
+    let join_url = cfg.join_url();
     let game = load_game(&save_path);
 
     let state = Arc::new(AppState {
@@ -78,15 +122,16 @@ async fn main() {
 
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", port))
         .await
-        .expect("failed to bind port");
+        .map_err(|e| format!("Couldn't use port {port}: {e}. Is Couch Hex already running?"))?;
     println!("Couch Hex is running.");
     println!("  Table (TV/tablet): http://{ip}:{port}/");
     println!("  Players join at:   {join_url}");
     println!("  Saving to:         {}", save_path.display());
+    on_ready();
     axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
+        .with_graceful_shutdown(shutdown)
         .await
-        .unwrap();
+        .map_err(|e| format!("Server error: {e}"))?;
 
     // Final save so nothing from the last second is lost.
     let json = serde_json::to_string(&*state.game.lock().unwrap()).unwrap();
@@ -94,6 +139,7 @@ async fn main() {
         Ok(()) => println!("Game saved. Run again to pick up where you left off."),
         Err(e) => eprintln!("Couldn't save the game: {e}"),
     }
+    Ok(())
 }
 
 /// Resume the saved game if there is one; otherwise start fresh.
@@ -227,7 +273,8 @@ async fn handle_socket(socket: WebSocket, token: Option<String>, st: Arc<AppStat
 }
 
 /// Ctrl-C, or SIGTERM (e.g. from systemd or `kill`).
-async fn shutdown_signal() {
+/// Ctrl-C (and SIGTERM on Unix).
+pub async fn shutdown_signal() {
     #[cfg(unix)]
     {
         let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
@@ -238,5 +285,11 @@ async fn shutdown_signal() {
         }
     }
     #[cfg(not(unix))]
-    let _ = tokio::signal::ctrl_c().await;
+    {
+        // With no console (Windows tray build) this can fail; then just wait
+        // for the tray's Quit instead of shutting down straight away.
+        if tokio::signal::ctrl_c().await.is_err() {
+            std::future::pending::<()>().await;
+        }
+    }
 }

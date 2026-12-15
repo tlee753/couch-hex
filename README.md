@@ -33,6 +33,32 @@ The server prints two URLs:
 Everyone has to be on the same network. Two to four players can join; press
 **Start game** on the TV when everyone is in.
 
+## Windows
+
+Build a Windows exe from Linux (needs the MinGW-w64 cross compiler, e.g.
+`mingw-w64-gcc` on Arch):
+
+```sh
+rustup target add x86_64-pc-windows-gnu
+cargo build --release --target x86_64-pc-windows-gnu
+# -> target/x86_64-pc-windows-gnu/release/couch-hex.exe
+```
+
+`couch-hex.exe` is a single file with nothing to install. Double-click it:
+
+- There's no console window. The TV page opens in your browser, and a Couch
+  Hex icon appears in the system tray (it may be under the **^** arrow).
+- Right-click the tray icon to open the TV or player page, see the address
+  players join at, or **Save and quit**. Double-click it to open the TV page.
+- The first time, Windows Firewall asks whether to allow it. Allow it on
+  **private** networks so phones on your Wi-Fi can connect.
+- The game saves to `couch-hex-save.json` next to the exe.
+- If it can't start (say it's already running), it tells you in a message box.
+
+`PORT` and `SAVE_FILE` work the same as on Linux. A debug build
+(`cargo build --target x86_64-pc-windows-gnu`) keeps the console window, which
+is handy for seeing log messages.
+
 ## Saving
 
 The game saves itself to `couch-hex-save.json` (in the folder you run from)

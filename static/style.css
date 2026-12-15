@@ -130,7 +130,9 @@ button.danger { background: #c94a4a; }
   .play .side .wide-only { display: flex !important; }
   .play .side .wide-only:empty { display: none !important; }
   .play .dice { min-height: 52px; font-size: 30px; margin: 4px 0; }
-  .play .log { flex-direction: column; gap: 3px; margin-top: auto; padding-top: 16px; font-size: 14px; color: var(--text2); }
+  .play .log { flex-direction: column; gap: 0; margin-top: auto; padding-top: 16px; font-size: 14px; color: var(--text2); }
+  .play .log div { padding: 3px 8px; border-radius: 6px; }
+  .play .log div:nth-last-child(odd) { background: var(--log-stripe); }
   .play .log div:last-child { color: var(--strong); }
 }
 .play .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
