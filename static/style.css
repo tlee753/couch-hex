@@ -4,6 +4,7 @@
   --bg: #16212b; --side: #0f1820; --card: #1b2834; --card2: #24384a; --line: #2c3b49;
   --text: #eef2f5; --text2: #b6c3cd; --muted: #8fa0ad; --strong: #fff;
   --btn2-bg: #2c3b49; --btn2-fg: #fff; --dis-bg: #3c4a57; --dis-fg: #8796a3;
+  --step-bg: #4a6580; --step-line: #6b88a3;
   --ocean: #071523; --overlay: #16212bee; --link: #9fd0ff; --accent-text: #f0b429;
   --token: #111; --token-ink: #fff; --token-hot: #ff4d4d; --log-stripe: #ffffff12;
   color-scheme: dark;
@@ -12,6 +13,7 @@
   --bg: #eef2f6; --side: #f8fafc; --card: #e4eaf0; --card2: #d3dce5; --line: #c4cfd9;
   --text: #1b2530; --text2: #3e4c58; --muted: #66737f; --strong: #000;
   --btn2-bg: #d3dce5; --btn2-fg: #1b2530; --dis-bg: #e1e6eb; --dis-fg: #9aa5af;
+  --step-bg: #ffffff; --step-line: #a9b7c4;
   --ocean: #8ec5e6; --overlay: #eef2f6ee; --link: #1c6fc0; --accent-text: #a96d00;
   --token: #fff; --token-ink: #1b1b1b; --token-hot: #c62828; --log-stripe: #00000010;
   color-scheme: light;
@@ -153,7 +155,8 @@ button.danger { background: #c94a4a; }
 .panel { background: var(--card); border-radius: 12px; padding: 12px; margin: 8px 0; }
 .counter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
 .counter .c { background: var(--card2); border-radius: 8px; padding: 4px 0; }
-.counter .c button { padding: 4px 0; width: 44%; background: var(--btn2-bg); color: var(--btn2-fg); }
+.counter .c button { padding: 4px 0; width: 44%; background: var(--step-bg); color: var(--btn2-fg); box-shadow: inset 0 0 0 1px var(--step-line); }
+.counter .c button:disabled { background: transparent; color: var(--dis-fg); box-shadow: inset 0 0 0 1px var(--line); }
 .counter .c .v { font-size: 20px; font-weight: 800; }
 .pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .pick button { font-size: 22px; padding: 8px 0; background: var(--btn2-bg); color: var(--btn2-fg); }
