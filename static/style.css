@@ -81,9 +81,6 @@ button.danger { background: #c94a4a; }
 .ptable tr.current td { background: #f0b42922; }
 .ptable tr.current td.name { color: var(--accent-text); }
 .ptable.bank td.name { border-left: none; padding-left: 14px; color: var(--text2); font-weight: 600; }
-.ptable.bank td.low { color: #f0b429; font-weight: 700; }
-.ptable.bank td.out { color: #e5484d; font-weight: 800; }
-.award { display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 999px; background: #f0b429; color: #1a1a1a; font-weight: 800; }
 .table .log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 15px; color: var(--text2); gap: 3px; }
 .table .log div:last-child { color: var(--strong); }
 /* Stripe from the newest line up, so rows keep their shade as new lines arrive. */
@@ -200,3 +197,14 @@ th.tip.show::after, th.tip:focus-visible::after { opacity: 1; }
 .token { fill: var(--token); }
 .token-ink { fill: var(--token-ink); }
 .token-ink.hot { fill: var(--token-hot); }
+/* Bank counts running low / out. */
+.bank td.low { color: #f0b429; font-weight: 700; }
+.bank td.out { color: #e5484d; font-weight: 800; }
+/* Largest Army / Longest Road: gold badge in a gold-tinted cell, on every players table. */
+.ptable td.award-cell, .others td.award-cell { background: #f0b42933; }
+.award { display: inline-block; padding: 2px 7px; border-radius: 999px; background: #f0b429; color: #1a1a1a;
+  font-weight: 800; white-space: nowrap; box-shadow: 0 0 0 2px #f0b42966, 0 0 10px #f0b429aa; }
+.others .award { padding: 1px 5px; font-size: 13px; }
+/* Award changes in the game history. */
+.table .log div.award-line, .play .log div.award-line {
+  background: #f0b42933; border-left: 4px solid #f0b429; color: var(--strong); font-weight: 700; }

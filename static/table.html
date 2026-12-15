@@ -89,28 +89,21 @@ function render() {
     ? `${diceSvg(st.dice[0])}${diceSvg(st.dice[1])}<span>${st.dice[0] + st.dice[1]}</span>`
     : '';
 
-  // Longest Road / Largest Army holders get their number in a gold bubble.
-  const award = (on, v, title) => (on ? `<span class="award" title="${title}">${v}</span>` : v);
   $('players').innerHTML = `<table class="ptable"><thead><tr>${statHeaders()}</tr></thead><tbody>
     ${st.players.map((p, i) => `<tr class="${i === st.current && ph !== 'lobby' ? 'current' : ''}">
       <td class="name" style="border-left-color:${p.color}"><span class="dot" style="background:${p.color}"></span>
         ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>
       <td class="vp">${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td>
-      <td>${award(st.largest_army === i, p.knights, 'Largest Army')}</td>
-      <td>${award(st.longest_road === i, p.road_length, 'Longest Road')}</td></tr>`).join('')}
+      ${awardTd(st.largest_army === i, p.knights, 'Largest Army')}
+      ${awardTd(st.longest_road === i, p.road_length, 'Longest Road')}</tr>`).join('')}
     </tbody></table>`;
 
-  // What's left in the bank: 19 of each resource and 25 dev cards to start.
-  const left = (n) => `<td class="${n === 0 ? 'out' : n <= 3 ? 'low' : ''}">${n}</td>`;
-  $('bank').innerHTML = ph === 'lobby' ? '' : `<table class="ptable bank"><thead><tr><th>Bank</th>
-    ${RES.map((r) => `<th class="tip" data-tip="${r[0].toUpperCase() + r.slice(1)}" tabindex="0">${RES_ICON[r]}</th>`).join('')}
-    <th class="tip" data-tip="Dev cards" tabindex="0">📜</th></tr></thead>
-    <tbody><tr><td class="name">Left</td>${st.bank.map(left).join('')}${left(st.dev_left)}</tr></tbody></table>`;
+  $('bank').innerHTML = ph === 'lobby' ? '' : bankHtml(st, 'ptable');
 
   const t = st.trade;
   $('trade').innerHTML = t ? `<div class="trade"><b>${esc(st.players[t.from].name)}</b> offers ${handText(t.give)} for ${handText(t.want)}</div>` : '';
 
-  $('log').innerHTML = st.log.slice(-14).map((l) => `<div>${esc(l)}</div>`).join('');
+  $('log').innerHTML = logHtml(st.log.slice(-14));
 }
 
 function handText(h) {

@@ -134,7 +134,7 @@ function render() {
   $('dice').innerHTML = st.dice
     ? `${diceSvg(st.dice[0], 48)}${diceSvg(st.dice[1], 48)}<span>${st.dice[0] + st.dice[1]}</span>`
     : '';
-  $('log').innerHTML = st.log.slice(-10).map((l) => `<div>${esc(l)}</div>`).join('');
+  $('log').innerHTML = logHtml(st.log.slice(-10));
 
   if (!me) {
     $('header').innerHTML = 'Spectating';
@@ -144,7 +144,7 @@ function render() {
     $('controls').innerHTML = (offline.length
       ? `<h3>Lost your seat?</h3><div class="row">${offline.map(([p, i]) =>
           `<button data-act="claim" data-i="${i}">I'm ${esc(p.name)}</button>`).join('')}</div>`
-      : '') + `<h3>Players</h3>${othersHtml()}`;
+      : '') + `<h3>Players</h3>${othersHtml()}${bankHtml(st, 'others')}`;
     return;
   }
 
@@ -182,6 +182,7 @@ function render() {
     `<div class="rcard ${me.hand[i] ? '' : 'zero'}"><div class="i">${RES_ICON[r]}</div><div class="n">${me.hand[i]}</div></div>`).join('')}</div>`;
   c += devCards();
   c += `<h3>Players</h3>${othersHtml()}`;
+  c += `<h3>Bank</h3>${bankHtml(st, 'others')}`;
   c += `<h3>Costs</h3>${costsHtml()}`;
   $('controls').innerHTML = c;
 }
@@ -304,7 +305,7 @@ function othersHtml() {
   const lobby = st.phase.kind === 'lobby';
   const rows = st.players.map((p, i) => `<tr class="${i === st.current && !lobby ? 'cur' : ''}">
     <td class="name"><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>
-    <td>${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td><td>${p.knights}</td><td>${p.road_length}</td></tr>`).join('');
+    <td>${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td>${awardTd(st.largest_army === i, p.knights, 'Largest Army')}${awardTd(st.longest_road === i, p.road_length, 'Longest Road')}</tr>`).join('');
   return `<table class="others"><thead><tr>${statHeaders('🛣️')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 

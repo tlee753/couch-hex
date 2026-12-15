@@ -112,6 +112,28 @@ function statHeaders(road = '🛤️') {
   return `<th>Player</th>${cols.map(([icon, tip]) => `<th class="tip" data-tip="${tip}" tabindex="0">${icon}</th>`).join('')}`;
 }
 
+// Knights / road-length cell; the Largest Army / Longest Road holder gets a gold badge.
+function awardTd(on, v, title) {
+  return on ? `<td class="award-cell" title="${title} (+2 VP)"><span class="award">🏅 ${v}</span></td>` : `<td>${v}</td>`;
+}
+
+// What's left in the bank: 19 of each resource and 25 dev cards to start.
+function bankHtml(st, cls) {
+  const left = (n) => `<td class="${n === 0 ? 'out' : n <= 3 ? 'low' : ''}">${n}</td>`;
+  return `<table class="${cls} bank"><thead><tr><th>Bank</th>
+    ${RES.map((r) => `<th class="tip" data-tip="${r[0].toUpperCase() + r.slice(1)}" tabindex="0">${RES_ICON[r]}</th>`).join('')}
+    <th class="tip" data-tip="Dev cards" tabindex="0">📜</th></tr></thead>
+    <tbody><tr><td class="name">Left</td>${st.bank.map(left).join('')}${left(st.dev_left)}</tr></tbody></table>`;
+}
+
+// Game history; Largest Army / Longest Road changes stand out.
+function logHtml(lines) {
+  return lines.map((l) => {
+    const award = /Largest Army|Longest Road/.test(l);
+    return `<div${award ? ' class="award-line"' : ''}>${award ? '🏅 ' : ''}${esc(l)}</div>`;
+  }).join('');
+}
+
 document.addEventListener('click', (e) => {
   const th = e.target.closest('.tip');
   document.querySelectorAll('.tip.show').forEach((el) => el !== th && el.classList.remove('show'));
