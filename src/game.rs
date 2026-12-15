@@ -10,23 +10,13 @@ use std::collections::HashMap;
 
 pub type Hand = [u32; 5];
 
-/// Player colors in rainbow order: white, the spectrum, then neutrals and black.
-const COLORS: [&str; 15] = [
+/// Player colors in rainbow order.
+const COLORS: [&str; 5] = [
     "#f0f0f0", // white
-    "#d94141", // red
-    "#ef8a1f", // orange
-    "#f2d43a", // yellow
-    "#9be04a", // lime
-    "#1f8a4c", // green
-    "#1fb5a8", // teal
-    "#4fb3f0", // sky blue
+    "#ff6a13", // neon orange
     "#1e3a8a", // navy
     "#7b3fc4", // purple
     "#d63fb8", // magenta
-    "#f59ac4", // pink
-    "#7a4a24", // brown
-    "#8a8f98", // gray
-    "#1a1a1a", // black
 ];
 const MAX_PLAYERS: usize = 4;
 const WIN_VP: u32 = 10;
@@ -1363,8 +1353,8 @@ mod tests {
         assert!(g.apply(Some("b"), join("B", Some("#123456"))).is_err());
         g.apply(Some("b"), join("B", None)).unwrap();
         assert_eq!(g.players[1].color, COLORS[0]);
-        g.apply(Some("a"), join("A", Some("#1a1a1a"))).unwrap();
-        assert_eq!(g.players[0].color, "#1a1a1a");
+        g.apply(Some("a"), join("A", Some("#1e3a8a"))).unwrap();
+        assert_eq!(g.players[0].color, "#1e3a8a");
         g.apply(None, Action::Start).unwrap();
         assert!(g.apply(Some("a"), join("A", Some("#d63fb8"))).is_err());
     }

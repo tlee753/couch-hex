@@ -140,7 +140,7 @@ function render() {
 
   const p = st.players[me.index];
   $('header').innerHTML = `<span class="dot" style="background:${p.color}"></span>
-    <span style="color:${p.color}${p.color === '#1a1a1a' ? ';text-shadow:0 0 1px #fff,0 0 3px #fff8' : ''}">${esc(p.name)}</span>
+    <span style="color:${p.color}">${esc(p.name)}</span>
     <span class="vp">${me.vp} VP</span>`;
 
   const mine = isMyTurn(st);

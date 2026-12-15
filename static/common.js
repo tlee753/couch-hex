@@ -96,11 +96,6 @@ function diceSvg(n, size = 56) {
   return `<svg class="die" width="${size}" height="${size}" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="7"/>${dots}</svg>`;
 }
 
-// Dark pieces get a light outline so they don't vanish.
-function outlineFor(color) {
-  return color === '#1a1a1a' ? '#e8e8e8' : '#111';
-}
-
 // Header cells for the players tables. Hover (mouse) or tap (touch) shows the hint.
 function statHeaders(road = '🛤️') {
   const cols = [['🏆', 'Victory points'], ['🃏', 'Resource cards'], ['📜', 'Dev cards'], ['⚔️', 'Knights played'], [road, 'Longest road']];
@@ -122,7 +117,7 @@ function houseShape(x, y, color, city) {
     ? [[-1.3, 0.8], [-1.3, -0.3], [-0.65, -1], [0, -0.3], [0, -0.15], [1.2, -0.15], [1.2, 0.8]]
     : [[-1, 0.75], [-1, -0.2], [0, -1], [1, -0.2], [1, 0.75]];
   const d = pts.map(([px, py]) => `${(x + px * s).toFixed(1)},${(y + py * s).toFixed(1)}`).join(' ');
-  return `<polygon points="${d}" fill="${color}" stroke="${outlineFor(color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  return `<polygon points="${d}" fill="${color}" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>`;
 }
 
 // opts: { vertices, edges, hexes: arrays of highlighted ids; onPick(kind, id); glowDice }
@@ -184,7 +179,7 @@ function renderBoard(svg, st, opts = {}) {
     const k = 0.14;
     const x1 = a.x + (c.x - a.x) * k, y1 = a.y + (c.y - a.y) * k;
     const x2 = c.x + (a.x - c.x) * k, y2 = c.y + (a.y - c.y) * k;
-    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${outlineFor(st.players[owner].color)}" stroke-width="${0.11 * S + 2 * 2.5}" stroke-linecap="round"/>`;
+    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="#111" stroke-width="${0.11 * S + 2 * 2.5}" stroke-linecap="round"/>`;
     h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${st.players[owner].color}" stroke-width="${0.11 * S}" stroke-linecap="round"/>`;
   });
 
