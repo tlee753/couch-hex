@@ -343,7 +343,17 @@ document.body.addEventListener('click', (e) => {
     case 'end': send('end_turn'); panel = null; break;
     case 'buy_dev': send('buy_dev'); break;
     case 'mode': mode = mode === d.m ? null : d.m; panel = null; break;
-    case 'panel': panel = panel === d.p ? null : d.p; ui.picks = []; mode = null; break;
+    case 'panel':
+      panel = panel === d.p ? null : d.p;
+      ui.picks = [];
+      mode = null;
+      if (panel === 'trade') {
+        ui.give = [0, 0, 0, 0, 0];
+        ui.want = [0, 0, 0, 0, 0];
+        ui.bankGive = null;
+        ui.bankGet = null;
+      }
+      break;
     case 'inc': ui[d.k][i]++; break;
     case 'dec': ui[d.k][i] = Math.max(0, ui[d.k][i] - 1); break;
     case 'discard': send('discard', { cards: ui.discard }); break;
