@@ -16,7 +16,7 @@ const COLORS: [&str; 6] = [
     "#d63fb8", // magenta
     "#bb0000", // scarlet (Ohio State)
     "#ff6a13", // neon orange
-    "#1e3a8a", // navy
+    "#2e8fff", // neon blue
     "#7b3fc4", // purple
 ];
 const MAX_PLAYERS: usize = 4;
@@ -1354,8 +1354,8 @@ mod tests {
         assert!(g.apply(Some("b"), join("B", Some("#123456"))).is_err());
         g.apply(Some("b"), join("B", None)).unwrap();
         assert_eq!(g.players[1].color, COLORS[0]);
-        g.apply(Some("a"), join("A", Some("#1e3a8a"))).unwrap();
-        assert_eq!(g.players[0].color, "#1e3a8a");
+        g.apply(Some("a"), join("A", Some("#2e8fff"))).unwrap();
+        assert_eq!(g.players[0].color, "#2e8fff");
         g.apply(None, Action::Start).unwrap();
         assert!(g.apply(Some("a"), join("A", Some("#d63fb8"))).is_err());
     }
