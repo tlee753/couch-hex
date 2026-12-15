@@ -15,10 +15,15 @@
     <button id="joinBtn">Join game</button>
   </div>
   <div id="gameScreen" hidden>
-    <header id="header"></header>
-    <div id="prompt" class="prompt"></div>
     <svg id="board"></svg>
-    <div id="controls"></div>
+    <!-- On phones this is laid out flat around the board; on wide screens it's a sidebar. -->
+    <div class="side">
+      <header id="header"></header>
+      <div id="prompt" class="prompt"></div>
+      <div id="dice" class="dice wide-only"></div>
+      <div id="controls"></div>
+      <div id="log" class="log wide-only"></div>
+    </div>
   </div>
 </div>
 <script src="/common.js"></script>
@@ -125,6 +130,10 @@ function render() {
     glowDice: true,
     onPick,
   });
+  $('dice').innerHTML = st.dice
+    ? `${diceSvg(st.dice[0], 48)}${diceSvg(st.dice[1], 48)}<span>${st.dice[0] + st.dice[1]}</span>`
+    : '';
+  $('log').innerHTML = st.log.slice(-10).map((l) => `<div>${esc(l)}</div>`).join('');
 
   if (!me) {
     $('header').innerHTML = 'Spectating';
