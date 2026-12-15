@@ -152,12 +152,14 @@ function houseShape(x, y, color, city) {
   return `<polygon points="${d}" fill="${color}" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>`;
 }
 
-// opts: { vertices, edges, hexes: arrays of highlighted ids; onPick(kind, id); glowDice }
+// opts: { vertices, edges, hexes: arrays of highlighted ids; onPick(kind, id); glowDice; tight }
 function renderBoard(svg, st, opts = {}) {
   const b = st.board;
   const V = b.vertices;
   const X = (v) => (v * S).toFixed(1);
-  svg.setAttribute('viewBox', `${-5.9 * S} ${-5.15 * S} ${11.8 * S} ${10.3 * S}`);
+  // tight: trim the ocean margin to just clear the outermost port badges (phones need every pixel).
+  const [vw, vh] = opts.tight ? [11.2, 10] : [11.8, 10.3];
+  svg.setAttribute('viewBox', `${-vw / 2 * S} ${-vh / 2 * S} ${vw * S} ${vh * S}`);
   let h = '';
 
   // ports (under the hexes so the dock lines tuck in)

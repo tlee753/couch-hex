@@ -24,7 +24,7 @@
       <div id="prompt" class="prompt"></div>
       <div id="dice" class="dice wide-only"></div>
       <div id="controls"></div>
-      <div id="log" class="log wide-only"></div>
+      <div id="log" class="log"></div>
     </div>
   </div>
 </div>
@@ -130,6 +130,7 @@ function render() {
     edges: m === 'road' ? legal.roads : [],
     hexes: m === 'robber' ? legal.robber : [],
     glowDice: true,
+    tight: true,
     onPick,
   });
   $('dice').innerHTML = st.dice

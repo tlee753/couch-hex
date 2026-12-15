@@ -113,7 +113,8 @@ button.danger { background: #c94a4a; }
 .play .prompt { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 17px; font-weight: 600; }
 .play .prompt.mine { background: #f0b429; color: #1a1a1a; }
 /* Water runs to the screen edges: the shadow paints sideways, clip-path stops it spilling up/down. */
-.play #board { width: 100%; aspect-ratio: 11.8 / 10.3; display: block; background: var(--ocean);
+/* Bleeds 7px into the page padding on each side so the board renders bigger without touching the screen edge. */
+.play #board { width: calc(100% + 14px); margin: 0 -7px; aspect-ratio: 11.2 / 10; display: block; background: var(--ocean);
   box-shadow: 0 0 0 100vmax var(--ocean); clip-path: inset(0 -100vmax); }
 /* Phone layout: header, prompt, board, controls stacked. */
 #gameScreen { display: flex; flex-direction: column; }
@@ -122,6 +123,11 @@ button.danger { background: #c94a4a; }
 .play #prompt { order: 2; }
 .play #board { order: 3; }
 .play #controls { order: 4; }
+.play #log { order: 5; }
+.play .log { display: flex; flex-direction: column; gap: 0; margin-top: 12px; font-size: 14px; color: var(--text2); }
+.play .log div { padding: 3px 8px; border-radius: 6px; }
+.play .log div:nth-last-child(odd) { background: var(--log-stripe); }
+.play .log div:last-child { color: var(--strong); }
 .wide-only { display: none !important; }
 
 /* Wide screens (laptops, monitors, landscape tablets): board fills the left, sidebar on the right. */
@@ -129,16 +135,13 @@ button.danger { background: #c94a4a; }
   .play { max-width: none; margin: 0; padding: 0; }
   .play .join { max-width: 480px; margin: 30vh auto 0; padding: 0 16px; }
   #gameScreen { display: grid; grid-template-columns: 1fr clamp(420px, 28vw, 560px); height: 100vh; }
-  .play #board { width: 100%; height: 100vh; aspect-ratio: auto; box-shadow: none; clip-path: none; }
+  .play #board { width: 100%; height: 100vh; margin: 0; aspect-ratio: auto; box-shadow: none; clip-path: none; }
   .play .side { display: flex; flex-direction: column; background: var(--side); padding: 18px; overflow-y: auto; }
-  .play #header, .play #prompt, .play #board, .play #controls { order: 0; }
+  .play #header, .play #prompt, .play #board, .play #controls, .play #log { order: 0; }
   .play .side .wide-only { display: flex !important; }
   .play .side .wide-only:empty { display: none !important; }
   .play .dice { min-height: 52px; font-size: 30px; margin: 4px 0; }
-  .play .log { flex-direction: column; gap: 0; margin-top: auto; padding-top: 16px; font-size: 14px; color: var(--text2); }
-  .play .log div { padding: 3px 8px; border-radius: 6px; }
-  .play .log div:nth-last-child(odd) { background: var(--log-stripe); }
-  .play .log div:last-child { color: var(--strong); }
+  .play .log { margin-top: auto; padding-top: 16px; }
 }
 .play .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .play .row button { flex: 1 1 auto; }
