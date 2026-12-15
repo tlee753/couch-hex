@@ -65,6 +65,12 @@ async fn main() {
         .route("/style.css", get(|| async {
             ([(header::CONTENT_TYPE, "text/css")], include_str!("../static/style.css"))
         }))
+        .route("/lexend.ttf", get(|| async {
+            (
+                [(header::CONTENT_TYPE, "font/ttf"), (header::CACHE_CONTROL, "public, max-age=604800")],
+                include_bytes!("../static/lexend.ttf").as_slice(),
+            )
+        }))
         .route("/qr.svg", get(qr))
         .route("/info", get(info))
         .route("/ws", get(ws_handler))

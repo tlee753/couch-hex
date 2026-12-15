@@ -176,7 +176,7 @@ function renderBoard(svg, st, opts = {}) {
     }
   }
 
-  // roads
+  // roads: black outline under the colored line, 2.5px a side to match the houses
   b.edges.forEach((e, i) => {
     const owner = st.roads[i];
     if (owner == null) return;
@@ -184,7 +184,7 @@ function renderBoard(svg, st, opts = {}) {
     const k = 0.14;
     const x1 = a.x + (c.x - a.x) * k, y1 = a.y + (c.y - a.y) * k;
     const x2 = c.x + (a.x - c.x) * k, y2 = c.y + (a.y - c.y) * k;
-    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${outlineFor(st.players[owner].color)}" stroke-width="${0.17 * S}" stroke-linecap="round"/>`;
+    h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${outlineFor(st.players[owner].color)}" stroke-width="${0.11 * S + 2 * 2.5}" stroke-linecap="round"/>`;
     h += `<line x1="${X(x1)}" y1="${X(y1)}" x2="${X(x2)}" y2="${X(y2)}" stroke="${st.players[owner].color}" stroke-width="${0.11 * S}" stroke-linecap="round"/>`;
   });
 
