@@ -117,13 +117,15 @@ function awardTd(on, v, title) {
   return on ? `<td class="award-cell" title="${title} (+2 VP)"><span class="award">🏅 ${v}</span></td>` : `<td>${v}</td>`;
 }
 
-// What's left in the bank: 19 of each resource and 25 dev cards to start.
+// What's left in the bank (19 of each resource and 25 dev cards to start), and how many are out of it.
 function bankHtml(st, cls) {
   const left = (n) => `<td class="${n === 0 ? 'out' : n <= 3 ? 'low' : ''}">${n}</td>`;
+  const out = (n) => `<td>${n}</td>`;
   return `<table class="${cls} bank"><thead><tr><th>Bank</th>
     ${RES.map((r) => `<th class="tip" data-tip="${r[0].toUpperCase() + r.slice(1)}" tabindex="0">${RES_ICON[r]}</th>`).join('')}
     <th class="tip" data-tip="Dev cards" tabindex="0">📜</th></tr></thead>
-    <tbody><tr><td class="name">Left</td>${st.bank.map(left).join('')}${left(st.dev_left)}</tr></tbody></table>`;
+    <tbody><tr><td class="name">Left</td>${st.bank.map(left).join('')}${left(st.dev_left)}</tr>
+    <tr><td class="name">In play</td>${st.bank.map((n) => out(19 - n)).join('')}${out(25 - st.dev_left)}</tr></tbody></table>`;
 }
 
 // Game history; Largest Army / Longest Road changes stand out.
