@@ -145,8 +145,9 @@ button.danger { background: #c94a4a; }
 }
 .play .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .play .row button { flex: 1 1 auto; }
-.play .row.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); }
-.play .row.grid3 button { min-width: 0; }
+.play .row.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+.play .row.grid2 button { min-width: 0; }
+.play .row.grid2 button small { margin-left: 6px; font-size: 0.85em; opacity: 0.85; }
 .play h3 { margin: 16px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .hand { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .rcard { background: var(--card); border-radius: 10px; text-align: center; padding: 8px 2px; }

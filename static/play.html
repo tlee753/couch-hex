@@ -218,14 +218,14 @@ function turnButtons() {
     return `<div class="row"><button data-act="roll" style="font-size:22px;padding:16px">🎲 Roll dice</button>
       ${knight ? '<button class="secondary" data-act="play" data-card="knight">⚔️ Knight first</button>' : ''}</div>`;
   }
-  const a = me.afford, l = me.legal;
+  const a = me.afford, l = me.legal, pl = st.players[me.index];
   const btn = (m, label, ok) =>
     `<button data-act="mode" data-m="${m}" class="${mode === m ? 'active' : ''}" ${ok ? '' : 'disabled'}>${label}</button>`;
-  return `<div class="row grid3">
-      ${btn('road', 'Road', a.road && l.roads.length)}
-      ${btn('settlement', 'Settlement', a.settlement && l.settlements.length)}
-      ${btn('city', 'City', a.city && l.cities.length)}
-      <button data-act="buy_dev" ${a.dev ? '' : 'disabled'}>Dev Card</button>
+  return `<div class="row grid2">
+      ${btn('road', `Road <small>🛤️ ${pl.roads_left}</small>`, a.road && l.roads.length)}
+      ${btn('settlement', `Settle <small>🏠 ${pl.settlements_left}</small>`, a.settlement && l.settlements.length)}
+      ${btn('city', `City <small>🏙️ ${pl.cities_left}</small>`, a.city && l.cities.length)}
+      <button data-act="buy_dev" ${a.dev && st.dev_left ? '' : 'disabled'}>Dev Card <small>📜 ${st.dev_left}</small></button>
       <button class="${panel === 'trade' ? 'active' : 'secondary'}" data-act="panel" data-p="trade">Trade</button>
       <button class="danger" data-act="end">End turn</button>
     </div>`;
@@ -249,6 +249,8 @@ function tradePanel() {
   const bg = ui.bankGive, bt = ui.bankGet;
   const canBank = bg != null && bt != null && bg !== bt && me.hand[bg] >= me.ratios[bg] && st.bank[bt] > 0;
   const own = st.trade && st.trade.from === me.index;
+  const sameRes = ui.give.some((n, i) => n > 0 && ui.want[i] > 0);
+  const offerOk = !sameRes && ui.give.some((n) => n > 0) && ui.want.some((n) => n > 0);
   return `<div class="panel">
     <b>Bank / Port</b>
     <div class="muted" style="margin:4px 0">Give:</div>
@@ -262,7 +264,7 @@ function tradePanel() {
     <div class="muted" style="margin:4px 0">Give:</div>${counter('give', ui.give, me.hand)}
     <div class="muted" style="margin:4px 0">Receive:</div>${counter('want', ui.want)}
     <div class="row">
-      <button data-act="offer">${own ? 'Update offer' : 'Make offer'}</button>
+      <button data-act="offer" ${offerOk ? '' : 'disabled'}>${sameRes ? "Can't trade a resource for itself" : own ? 'Update offer' : 'Make offer'}</button>
       ${own ? '<button class="secondary" data-act="cancel_trade">Withdraw</button>' : ''}
     </div>
   </div>`;
@@ -297,7 +299,7 @@ function devCards() {
   if (!me.dev.length && !me.dev_new.length) return '';
   const card = (c, playable) => {
     const canPlay = playable && c !== 'victory_point' && me.can_play_dev;
-    return `<div class="dev"><div class="t">${DEV_NAMES[c]}<small>${playable ? DEV_HELP[c] : 'Bought this turn: playable next turn.'}</small></div>
+    return `<div class="dev"><div class="t">${DEV_NAMES[c]}<small>${playable || c === 'victory_point' ? DEV_HELP[c] : 'Bought this turn: playable next turn.'}</small></div>
       ${canPlay ? `<button data-act="play" data-card="${c}">Play</button>` : ''}</div>`;
   };
   return `<h3>Development cards</h3><div class="devlist">${me.dev.map((c) => card(c, true)).join('')}${me.dev_new.map((c) => card(c, false)).join('')}</div>`;

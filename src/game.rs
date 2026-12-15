@@ -730,6 +730,9 @@ impl Game {
                 if total(&give) == 0 || total(&want) == 0 {
                     return err("A trade needs something on both sides");
                 }
+                if (0..5).any(|r| give[r] > 0 && want[r] > 0) {
+                    return err("You can't trade a resource for the same resource");
+                }
                 if !has(&self.players[p].hand, &give) {
                     return err("You don't have those cards");
                 }
