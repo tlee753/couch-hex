@@ -122,6 +122,7 @@ button.danger { background: #c94a4a; }
 .bubble { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   font-size: 18px; border: 2px solid #0006; box-shadow: inset 0 -3px 0 #0003, 0 2px 3px #0005; }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+#controls .swatches { margin: 12px 0 24px; } /* lobby: a little room above, more before the table */
 .swatch { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid #0008; }
 .swatch.active { outline: 4px solid #f0b429; outline-offset: 2px; }
 .swatch:disabled { opacity: 0.2; cursor: not-allowed; }
