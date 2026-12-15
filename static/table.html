@@ -15,8 +15,8 @@
     <div id="lobby" class="overlay" hidden>
       <h2>Couch Hex</h2>
       <div>Scan to join on your phone</div>
-      <img class="qr" src="/qr.svg" alt="Join QR code">
-      <div class="url" id="url"></div>
+      <a class="joinlink" id="qrlink" target="_blank" rel="noopener"><img class="qr" src="/qr.svg" alt="Join QR code"></a>
+      <a class="url joinlink" id="url" target="_blank" rel="noopener"></a>
       <div class="lobby-players" id="lobbyPlayers"></div>
       <button id="start">Start game</button>
     </div>
@@ -41,7 +41,7 @@
     <div id="bank"></div>
     <div id="trade"></div>
     <div class="log" id="log"></div>
-    <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
+    <div class="joinmini"><a class="joinlink" id="qrlink2" target="_blank" rel="noopener"><img src="/qr.svg" alt=""></a><div><a class="joinlink" id="url2" target="_blank" rel="noopener"></a><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
   </aside>
 </div>
 <script src="/common.js"></script>
@@ -50,7 +50,7 @@ const $ = (id) => document.getElementById(id);
 let st = null;
 const conn = connect(null, (s) => { st = s; render(); }, toast);
 
-fetch('/info').then((r) => r.json()).then((i) => { $('url').textContent = i.join_url; $('url2').textContent = i.join_url; });
+fetch('/info').then((r) => r.json()).then((i) => { for (const id of ['url', 'url2']) $(id).textContent = i.join_url; for (const id of ['url', 'url2', 'qrlink', 'qrlink2']) $(id).href = i.join_url; });
 $('start').onclick = () => conn.send({ type: 'start' });
 $('again').onclick = () => conn.send({ type: 'new_game' });
 $('theme').textContent = themeIcon();

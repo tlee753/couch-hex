@@ -89,6 +89,9 @@ button.danger { background: #c94a4a; }
 .table .log div:nth-last-child(odd) { background: var(--log-stripe); }
 .table .trade { background: var(--card2); border-radius: 10px; padding: 10px; font-size: 16px; }
 .table .joinmini { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.joinlink { color: inherit; text-decoration: none; }
+.joinlink:hover { text-decoration: underline; }
+.table .joinmini #url2 { display: block; }
 .table .joinmini img { width: 74px; height: 74px; background: white; border-radius: 6px; }
 .overlay {
   position: absolute; inset: 0; background: var(--overlay); display: flex; flex-direction: column;
