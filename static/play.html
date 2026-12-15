@@ -220,13 +220,11 @@ function turnButtons() {
   const a = me.afford, l = me.legal;
   const btn = (m, label, ok) =>
     `<button data-act="mode" data-m="${m}" class="${mode === m ? 'active' : ''}" ${ok ? '' : 'disabled'}>${label}</button>`;
-  return `<div class="row">
+  return `<div class="row grid3">
       ${btn('road', 'Road', a.road && l.roads.length)}
       ${btn('settlement', 'Settlement', a.settlement && l.settlements.length)}
       ${btn('city', 'City', a.city && l.cities.length)}
-    </div>
-    <div class="row">
-      <button data-act="buy_dev" ${a.dev ? '' : 'disabled'}>Buy dev card</button>
+      <button data-act="buy_dev" ${a.dev ? '' : 'disabled'}>Dev Card</button>
       <button class="${panel === 'trade' ? 'active' : 'secondary'}" data-act="panel" data-p="trade">Trade</button>
       <button class="danger" data-act="end">End turn</button>
     </div>`;
