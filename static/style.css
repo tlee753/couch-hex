@@ -80,6 +80,9 @@ button.danger { background: #c94a4a; }
 .ptable tbody tr + tr td { border-top: 1px solid var(--line); }
 .ptable tr.current td { background: #f0b42922; }
 .ptable tr.current td.name { color: var(--accent-text); }
+.ptable.bank td.name { border-left: none; padding-left: 14px; color: var(--text2); font-weight: 600; }
+.ptable.bank td.low { color: #f0b429; font-weight: 700; }
+.ptable.bank td.out { color: #e5484d; font-weight: 800; }
 .award { display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 999px; background: #f0b429; color: #1a1a1a; font-weight: 800; }
 .table .log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 15px; color: var(--text2); gap: 3px; }
 .table .log div:last-child { color: var(--strong); }

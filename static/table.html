@@ -37,6 +37,7 @@
     <button class="undo" id="undo" hidden></button>
     <div class="dice" id="dice"></div>
     <div id="players"></div>
+    <div id="bank"></div>
     <div id="trade"></div>
     <div class="log" id="log"></div>
     <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
@@ -98,6 +99,13 @@ function render() {
       <td>${award(st.largest_army === i, p.knights, 'Largest Army')}</td>
       <td>${award(st.longest_road === i, p.road_length, 'Longest Road')}</td></tr>`).join('')}
     </tbody></table>`;
+
+  // What's left in the bank: 19 of each resource and 25 dev cards to start.
+  const left = (n) => `<td class="${n === 0 ? 'out' : n <= 3 ? 'low' : ''}">${n}</td>`;
+  $('bank').innerHTML = ph === 'lobby' ? '' : `<table class="ptable bank"><thead><tr><th>Bank</th>
+    ${RES.map((r) => `<th class="tip" data-tip="${r[0].toUpperCase() + r.slice(1)}" tabindex="0">${RES_ICON[r]}</th>`).join('')}
+    <th class="tip" data-tip="Dev cards" tabindex="0">📜</th></tr></thead>
+    <tbody><tr><td class="name">Left</td>${st.bank.map(left).join('')}${left(st.dev_left)}</tr></tbody></table>`;
 
   const t = st.trade;
   $('trade').innerHTML = t ? `<div class="trade"><b>${esc(st.players[t.from].name)}</b> offers ${handText(t.give)} for ${handText(t.want)}</div>` : '';
