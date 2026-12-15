@@ -3,6 +3,22 @@
 A hex-tile resource trading game for the living room. A TV or tablet shows the
 shared board; everyone plays from their phone.
 
+![The table view on a TV](docs/screenshots/table-dark.png)
+
+<p>
+  <img src="docs/screenshots/player-phone-dark.png" alt="Player view on a phone, dark theme" width="300">
+  <img src="docs/screenshots/player-phone-light.png" alt="Player view on a phone, light theme" width="300">
+</p>
+
+On a laptop or monitor, the player view puts the board on the left and your
+hand and actions in a sidebar:
+
+![The player view on a wide screen](docs/screenshots/player-wide-dark.png)
+
+There's a light theme too (☀️/🌙 button on either screen):
+
+![The table view in the light theme](docs/screenshots/table-light.png)
+
 ## Run
 
 ```sh

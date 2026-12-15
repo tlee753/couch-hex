@@ -179,3 +179,6 @@ th.tip.show::after, th.tip:focus-visible::after { opacity: 1; }
 .ptable tbody tr:last-child td:first-child, .others tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
 .ptable tbody tr:last-child td:last-child, .others tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
 .theme-btn { padding: 4px 9px; font-size: 18px; line-height: 1; background: var(--card); }
+/* Light theme: keep white (and other pale) player colors visible on the light background. */
+[data-theme="light"] .dot, [data-theme="light"] .swatch { box-shadow: inset 0 0 0 1.5px #0004; }
+[data-theme="light"] .pname { text-shadow: 0 0 1px #000a, 0 0 2px #0006; }

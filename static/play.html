@@ -150,7 +150,7 @@ function render() {
 
   const p = st.players[me.index];
   $('header').innerHTML = `<span class="dot" style="background:${p.color}"></span>
-    <span style="color:${p.color}">${esc(p.name)}</span>
+    <span class="pname" style="color:${p.color}">${esc(p.name)}</span>
     <span class="vp">${me.vp} VP</span>
     <button class="theme-btn" data-act="theme" title="Switch theme">${themeIcon()}</button>`;
 
