@@ -101,6 +101,21 @@ function outlineFor(color) {
   return color === '#1a1a1a' ? '#e8e8e8' : '#111';
 }
 
+// Header cells for the players tables. Hover (mouse) or tap (touch) shows the hint.
+function statHeaders(road = '🛤️') {
+  const cols = [['🏆', 'Victory points'], ['🃏', 'Resource cards'], ['📜', 'Dev cards'], ['⚔️', 'Knights played'], [road, 'Longest road']];
+  return `<th>Player</th>${cols.map(([icon, tip]) => `<th class="tip" data-tip="${tip}" tabindex="0">${icon}</th>`).join('')}`;
+}
+
+document.addEventListener('click', (e) => {
+  const th = e.target.closest('.tip');
+  document.querySelectorAll('.tip.show').forEach((el) => el !== th && el.classList.remove('show'));
+  if (!th) return;
+  th.classList.toggle('show');
+  clearTimeout(th._hide);
+  th._hide = setTimeout(() => th.classList.remove('show'), 2000);
+});
+
 function houseShape(x, y, color, city) {
   const s = 0.2 * S;
   const pts = city
@@ -135,11 +150,11 @@ function renderBoard(svg, st, opts = {}) {
       return `${X(hex.x + (v.x - hex.x) * 0.96)},${X(hex.y + (v.y - hex.y) * 0.96)}`;
     }).join(' ');
     const glow = opts.glowDice && sum && hex.number === sum && st.rolled;
-    h += `<polygon points="${pts}" fill="${t.color}" stroke="${glow ? '#fff36b' : '#00000033'}" stroke-width="${glow ? 6 : 2}" stroke-linejoin="round"/>`;
+    h += `<polygon points="${pts}" fill="${t.color}" ${glow ? 'stroke="#fff36b" stroke-width="6" stroke-linejoin="round"' : ''}/>`;
     h += `<text x="${X(hex.x)}" y="${X(hex.y - 0.52)}" font-size="${0.4 * S}" text-anchor="middle" dominant-baseline="central" opacity="0.85">${t.icon}</text>`;
     if (hex.number) {
       const hot = hex.number === 6 || hex.number === 8;
-      h += `<circle cx="${X(hex.x)}" cy="${X(hex.y + 0.1)}" r="${0.33 * S}" fill="#f6ecd2" stroke="#7a6a48" stroke-width="2"/>`;
+      h += `<circle cx="${X(hex.x)}" cy="${X(hex.y + 0.1)}" r="${0.33 * S}" fill="#f6ecd2"/>`;
       h += `<text x="${X(hex.x)}" y="${X(hex.y + 0.06)}" font-size="${0.3 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${hot ? '#c62828' : '#222'}">${hex.number}</text>`;
       const n = pips(hex.number);
       for (let k = 0; k < n; k++) {
@@ -152,7 +167,7 @@ function renderBoard(svg, st, opts = {}) {
   // port badges
   for (const p of b.ports) {
     const ps = PORT_STYLE[p.resource] || PORT_GENERIC;
-    h += `<circle cx="${X(p.x)}" cy="${X(p.y)}" r="${0.3 * S}" fill="${ps.fill}" stroke="#00000088" stroke-width="2"/>`;
+    h += `<circle cx="${X(p.x)}" cy="${X(p.y)}" r="${0.3 * S}" fill="${ps.fill}"/>`;
     if (p.resource) {
       h += `<text x="${X(p.x)}" y="${X(p.y - 0.09)}" font-size="${0.22 * S}" text-anchor="middle" dominant-baseline="central">${RES_ICON[p.resource]}</text>`;
       h += `<text x="${X(p.x)}" y="${X(p.y + 0.17)}" font-size="${0.15 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${ps.text}">2:1</text>`;

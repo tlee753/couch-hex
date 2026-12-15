@@ -81,9 +81,7 @@ function render() {
 
   // Longest Road / Largest Army holders get their number in a gold bubble.
   const award = (on, v, title) => (on ? `<span class="award" title="${title}">${v}</span>` : v);
-  $('players').innerHTML = `<table class="ptable"><thead><tr><th>Player</th>
-    <th title="Victory points">🏆</th><th title="Resource cards">🃏</th><th title="Dev cards">📜</th>
-    <th title="Knights played">⚔️</th><th title="Longest road">🛤️</th></tr></thead><tbody>
+  $('players').innerHTML = `<table class="ptable"><thead><tr>${statHeaders()}</tr></thead><tbody>
     ${st.players.map((p, i) => `<tr class="${i === st.current && ph !== 'lobby' ? 'current' : ''}">
       <td class="name" style="border-left-color:${p.color}"><span class="dot" style="background:${p.color}"></span>
         ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>

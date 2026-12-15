@@ -48,7 +48,7 @@ button.danger { background: #c94a4a; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .table .dice { display: flex; gap: 10px; align-items: center; min-height: 60px; font-size: 34px; font-weight: 800; }
-.ptable { width: 100%; border-collapse: collapse; background: #1b2834; border-radius: 12px; overflow: hidden; font-size: 19px; }
+.ptable { width: 100%; border-collapse: separate; border-spacing: 0; background: #1b2834; border-radius: 12px; font-size: 19px; }
 .ptable th { background: #24384a; font-size: 17px; font-weight: 600; padding: 7px 4px; }
 .ptable td { padding: 9px 4px; text-align: center; color: #b6c3cd; }
 .ptable th:first-child { text-align: left; padding-left: 14px; }
@@ -81,7 +81,9 @@ button.danger { background: #c94a4a; }
 .play header .vp { margin-left: auto; background: #1b2834; border-radius: 8px; padding: 4px 10px; }
 .play .prompt { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #1b2834; font-size: 17px; font-weight: 600; }
 .play .prompt.mine { background: #f0b429; color: #1a1a1a; }
-.play #board { width: calc(100% + 20px); margin: 0 -10px; aspect-ratio: 11.8 / 10.3; display: block; background: #2a6f9e; }
+/* Water runs to the screen edges: the shadow paints sideways, clip-path stops it spilling up/down. */
+.play #board { width: 100%; aspect-ratio: 11.8 / 10.3; display: block; background: #2a6f9e;
+  box-shadow: 0 0 0 100vmax #2a6f9e; clip-path: inset(0 -100vmax); }
 .play .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .play .row button { flex: 1 1 auto; }
 .play h3 { margin: 16px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: #8fa0ad; }
@@ -106,7 +108,7 @@ button.danger { background: #c94a4a; }
 .join { display: flex; flex-direction: column; gap: 12px; margin-top: 30vh; }
 .join input { font: inherit; font-size: 22px; padding: 12px; border-radius: 10px; border: 0; }
 .join button { font-size: 22px; }
-.others { width: 100%; border-collapse: collapse; font-size: 15px; background: #1b2834; border-radius: 10px; overflow: hidden; }
+.others { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; background: #1b2834; border-radius: 10px; }
 .others th, .others td { padding: 7px 6px; text-align: center; }
 .others th { background: #24384a; font-weight: 600; }
 .others th:first-child, .others td.name { text-align: left; padding-left: 10px; }
@@ -122,3 +124,17 @@ button.danger { background: #c94a4a; }
 .swatch { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid #0008; }
 .swatch.active { outline: 4px solid #f0b429; outline-offset: 2px; }
 .swatch:disabled { opacity: 0.2; cursor: not-allowed; }
+th.tip { position: relative; cursor: help; }
+th.tip::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+  background: #0b1217; color: #fff; font-size: 13px; font-weight: 600; padding: 5px 9px; border-radius: 7px;
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.12s; z-index: 5;
+}
+th.tip:nth-last-child(-n+2)::after { left: auto; right: 0; transform: none; }
+th.tip.show::after, th.tip:focus-visible::after { opacity: 1; }
+@media (hover: hover) { th.tip:hover::after { opacity: 1; } }
+/* Round the corner cells instead of overflow:hidden, so header hints aren't clipped. */
+.ptable th:first-child, .others th:first-child { border-top-left-radius: 10px; }
+.ptable th:last-child, .others th:last-child { border-top-right-radius: 10px; }
+.ptable tbody tr:last-child td:first-child, .others tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
+.ptable tbody tr:last-child td:last-child, .others tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }

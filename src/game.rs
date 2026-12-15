@@ -10,8 +10,24 @@ use std::collections::HashMap;
 
 pub type Hand = [u32; 5];
 
-/// Red, navy, white, orange, magenta, black.
-const COLORS: [&str; 6] = ["#d94141", "#1e3a8a", "#f0f0f0", "#ef8a1f", "#d63fb8", "#1a1a1a"];
+/// Player colors in rainbow order: white, the spectrum, then neutrals and black.
+const COLORS: [&str; 15] = [
+    "#f0f0f0", // white
+    "#d94141", // red
+    "#ef8a1f", // orange
+    "#f2d43a", // yellow
+    "#9be04a", // lime
+    "#1f8a4c", // green
+    "#1fb5a8", // teal
+    "#4fb3f0", // sky blue
+    "#1e3a8a", // navy
+    "#7b3fc4", // purple
+    "#d63fb8", // magenta
+    "#f59ac4", // pink
+    "#7a4a24", // brown
+    "#8a8f98", // gray
+    "#1a1a1a", // black
+];
 const MAX_PLAYERS: usize = 4;
 const WIN_VP: u32 = 10;
 const COST_ROAD: Hand = [1, 1, 0, 0, 0];

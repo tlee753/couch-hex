@@ -293,8 +293,7 @@ function othersHtml() {
   const rows = st.players.map((p, i) => `<tr class="${i === st.current && !lobby ? 'cur' : ''}">
     <td class="name"><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</td>
     <td>${p.vp}</td><td>${p.cards}</td><td>${p.dev_cards}</td><td>${p.knights}</td><td>${p.road_length}</td></tr>`).join('');
-  return `<table class="others"><thead><tr><th>Player</th><th title="Victory points">🏆</th><th title="Resource cards">🃏</th>
-    <th title="Dev cards">📜</th><th title="Knights played">⚔️</th><th title="Longest road">🛣️</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="others"><thead><tr>${statHeaders('🛣️')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 const COSTS = [
