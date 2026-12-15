@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Couch Hex</title>
+<link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/style.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem('couchhex-theme') || 'dark';</script>
 </head>
@@ -137,6 +138,7 @@ function render() {
   $('log').innerHTML = logHtml(st.log.slice(-10));
 
   if (!me) {
+    document.title = 'Couch Hex';
     $('header').innerHTML = 'Spectating';
     $('prompt').className = 'prompt';
     $('prompt').innerHTML = `A game is in progress. ${statusText(st)}`;
@@ -149,6 +151,7 @@ function render() {
   }
 
   const p = st.players[me.index];
+  document.title = `Couch Hex: ${p.name}`;
   $('header').innerHTML = `<span class="dot" style="background:${p.color}"></span>
     <span class="pname" style="color:${p.color}">${esc(p.name)}</span>
     <span class="vp">${me.vp} VP</span>

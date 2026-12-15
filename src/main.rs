@@ -115,6 +115,12 @@ pub async fn serve(
                 include_bytes!("../static/lexend.ttf").as_slice(),
             )
         }))
+        .route("/favicon.ico", get(|| async {
+            (
+                [(header::CONTENT_TYPE, "image/x-icon"), (header::CACHE_CONTROL, "public, max-age=604800")],
+                include_bytes!("../assets/couch-hex.ico").as_slice(),
+            )
+        }))
         .route("/qr.svg", get(qr))
         .route("/info", get(info))
         .route("/ws", get(ws_handler))
