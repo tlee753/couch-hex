@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # Couch Hex saved games
 couch-hex-save.json*
+
+# Release builds
+dist/
