@@ -10,13 +10,15 @@ use std::collections::HashMap;
 
 pub type Hand = [u32; 5];
 
-/// Player colors in rainbow order.
-const COLORS: [&str; 5] = [
+/// Player colors, in the order the picker shows them.
+const COLORS: [&str; 7] = [
     "#f0f0f0", // white
+    "#d63fb8", // magenta
+    "#d94141", // red
     "#ff6a13", // neon orange
+    "#00a8ff", // neon blue
     "#1e3a8a", // navy
     "#7b3fc4", // purple
-    "#d63fb8", // magenta
 ];
 const MAX_PLAYERS: usize = 4;
 const WIN_VP: u32 = 10;
