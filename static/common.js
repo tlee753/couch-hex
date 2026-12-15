@@ -18,7 +18,7 @@ const PORT_STYLE = {
   grain: { fill: TERRAIN.fields.color, text: '#1a1a1a' },
   ore: { fill: TERRAIN.mountains.color, text: '#1a1a1a' },
 };
-const PORT_GENERIC = { fill: '#f6ecd2', text: '#333' };
+const PORT_GENERIC = { fill: '#e2c48a', text: '#3a2e1a' };
 const DEV_NAMES = {
   knight: 'Knight',
   victory_point: 'Victory Point',
@@ -33,6 +33,16 @@ const DEV_HELP = {
   year_of_plenty: 'Take any 2 resources from the bank.',
   monopoly: 'Every player gives you all of one resource.',
 };
+
+// Theme: dark by default, remembered per device. The <head> of each page applies it before paint.
+function themeIcon() {
+  return document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️';
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('couchhex-theme', t);
+}
 
 const S = 60; // board units -> SVG px
 

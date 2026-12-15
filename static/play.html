@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Couch Hex</title>
 <link rel="stylesheet" href="/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('couchhex-theme') || 'dark';</script>
 </head>
 <body>
 <div class="play">
@@ -150,7 +151,8 @@ function render() {
   const p = st.players[me.index];
   $('header').innerHTML = `<span class="dot" style="background:${p.color}"></span>
     <span style="color:${p.color}">${esc(p.name)}</span>
-    <span class="vp">${me.vp} VP</span>`;
+    <span class="vp">${me.vp} VP</span>
+    <button class="theme-btn" data-act="theme" title="Switch theme">${themeIcon()}</button>`;
 
   const mine = isMyTurn(st);
   $('prompt').className = 'prompt' + (mine || me.discard ? ' mine' : '');
@@ -328,6 +330,7 @@ document.body.addEventListener('click', (e) => {
   const i = d.i != null ? +d.i : null;
   switch (d.act) {
     case 'leave': send('leave'); break;
+    case 'theme': toggleTheme(); break;
     case 'color':
       pickedColor = d.c;
       localStorage.setItem('couchhex-color', d.c);

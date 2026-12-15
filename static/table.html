@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Couch Hex: Table</title>
 <link rel="stylesheet" href="/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('couchhex-theme') || 'dark';</script>
 </head>
 <body>
 <div class="table">
@@ -32,7 +33,7 @@
     <div id="players"></div>
     <div id="trade"></div>
     <div class="log" id="log"></div>
-    <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
+    <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button> <button class="theme-btn" id="theme" title="Switch theme" style="margin-top:6px"></button></div></div>
   </aside>
 </div>
 <script src="/common.js"></script>
@@ -44,6 +45,8 @@ const conn = connect(null, (s) => { st = s; render(); }, toast);
 fetch('/info').then((r) => r.json()).then((i) => { $('url').textContent = i.join_url; $('url2').textContent = i.join_url; });
 $('start').onclick = () => conn.send({ type: 'start' });
 $('again').onclick = () => conn.send({ type: 'new_game' });
+$('theme').textContent = themeIcon();
+$('theme').onclick = () => { toggleTheme(); $('theme').textContent = themeIcon(); };
 $('undo').onclick = () => conn.send({ type: 'undo' });
 $('newgame').onclick = () => { if (confirm('Abandon this game and start a new one?')) conn.send({ type: 'new_game' }); };
 
