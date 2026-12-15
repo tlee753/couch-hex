@@ -157,14 +157,14 @@ function renderBoard(svg, st, opts = {}) {
     const glow = opts.glowDice && sum && hex.number === sum && st.rolled;
     h += `<polygon points="${pts}" fill="${t.color}" ${glow ? 'stroke="#00e5ff" stroke-width="6" stroke-linejoin="round"' : ''}/>`;
     h += `<text x="${X(hex.x)}" y="${X(hex.y - 0.52)}" font-size="${0.4 * S}" text-anchor="middle" dominant-baseline="central" opacity="0.85">${t.icon}</text>`;
-    if (hex.number) {
+    if (hex.number) { // number token; colors come from the theme (.token / .token-ink in style.css)
       const hot = hex.number === 6 || hex.number === 8;
-      h += `<circle cx="${X(hex.x)}" cy="${X(hex.y + 0.1)}" r="${0.33 * S}" fill="#111"/>`;
-      h += `<text x="${X(hex.x)}" y="${X(hex.y + 0.06)}" font-size="${0.3 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${hot ? '#ff4d4d' : '#fff'}">${hex.number}</text>`;
+      h += `<circle cx="${X(hex.x)}" cy="${X(hex.y + 0.1)}" r="${0.33 * S}" class="token"/>`;
+      h += `<text x="${X(hex.x)}" y="${X(hex.y + 0.06)}" font-size="${0.3 * S}" font-weight="700" text-anchor="middle" dominant-baseline="central" class="token-ink${hot ? ' hot' : ''}">${hex.number}</text>`;
       const n = pips(hex.number);
       for (let k = 0; k < n; k++) {
         const px = hex.x + (k - (n - 1) / 2) * 0.075;
-        h += `<circle cx="${X(px)}" cy="${X(hex.y + 0.3)}" r="2.2" fill="${hot ? '#ff4d4d' : '#fff'}"/>`;
+        h += `<circle cx="${X(px)}" cy="${X(hex.y + 0.3)}" r="2.2" class="token-ink${hot ? ' hot' : ''}"/>`;
       }
     }
   });

@@ -5,6 +5,7 @@
   --text: #eef2f5; --text2: #b6c3cd; --muted: #8fa0ad; --strong: #fff;
   --btn2-bg: #2c3b49; --btn2-fg: #fff; --dis-bg: #3c4a57; --dis-fg: #8796a3;
   --ocean: #071523; --overlay: #16212bee; --link: #9fd0ff; --accent-text: #f0b429;
+  --token: #111; --token-ink: #fff; --token-hot: #ff4d4d; --log-stripe: #ffffff12;
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -12,6 +13,7 @@
   --text: #1b2530; --text2: #3e4c58; --muted: #66737f; --strong: #000;
   --btn2-bg: #d3dce5; --btn2-fg: #1b2530; --dis-bg: #e1e6eb; --dis-fg: #9aa5af;
   --ocean: #8ec5e6; --overlay: #eef2f6ee; --link: #1c6fc0; --accent-text: #a96d00;
+  --token: #fff; --token-ink: #1b1b1b; --token-hot: #c62828; --log-stripe: #00000010;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -58,6 +60,10 @@ button.danger { background: #c94a4a; }
 .table #board { width: 100%; height: 100%; }
 .table aside { background: var(--side); padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
 .table h1 { margin: 0; font-size: 22px; letter-spacing: 0.04em; }
+.table .topbar { display: flex; align-items: center; gap: 8px; }
+.table .topbar h1 { margin-right: auto; }
+.gh { display: inline-flex; padding: 5px; border-radius: 10px; background: var(--card); color: var(--text); }
+.gh:hover { color: var(--accent-text); }
 .table .status { font-size: 22px; font-weight: 700; min-height: 1.3em; }
 .table .undo {
   background: var(--btn2-bg); color: var(--btn2-fg); text-align: left; font-size: 15px; font-weight: 500;
@@ -77,6 +83,10 @@ button.danger { background: #c94a4a; }
 .award { display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 999px; background: #f0b429; color: #1a1a1a; font-weight: 800; }
 .table .log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 15px; color: var(--text2); gap: 3px; }
 .table .log div:last-child { color: var(--strong); }
+/* Stripe from the newest line up, so rows keep their shade as new lines arrive. */
+.table .log { gap: 0; }
+.table .log div { padding: 3px 8px; border-radius: 6px; }
+.table .log div:nth-last-child(odd) { background: var(--log-stripe); }
 .table .trade { background: var(--card2); border-radius: 10px; padding: 10px; font-size: 16px; }
 .table .joinmini { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
 .table .joinmini img { width: 74px; height: 74px; background: white; border-radius: 6px; }
@@ -182,3 +192,6 @@ th.tip.show::after, th.tip:focus-visible::after { opacity: 1; }
 /* Light theme: keep white (and other pale) player colors visible on the light background. */
 [data-theme="light"] .dot, [data-theme="light"] .swatch { box-shadow: inset 0 0 0 1.5px #0004; }
 [data-theme="light"] .pname { text-shadow: 0 0 1px #000a, 0 0 2px #0006; }
+.token { fill: var(--token); }
+.token-ink { fill: var(--token-ink); }
+.token-ink.hot { fill: var(--token-hot); }
