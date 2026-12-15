@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Couch Hex</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="play">
+  <div id="joinScreen" class="join" hidden>
+    <h2 style="margin:0">Couch Hex</h2>
+    <input id="name" placeholder="Your name" maxlength="16" autocomplete="off">
+    <button id="joinBtn">Join game</button>
+  </div>
+  <div id="gameScreen" hidden>
+    <header id="header"></header>
+    <div id="prompt" class="prompt"></div>
+    <svg id="board"></svg>
+    <div id="controls"></div>
+  </div>
+</div>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+// A #t=... link pins this device to a seat token (handy for bookmarking).
+const hashToken = new URLSearchParams(location.hash.slice(1)).get('t');
+if (hashToken) localStorage.setItem('couchhex-token', hashToken);
+let token = localStorage.getItem('couchhex-token');
+if (!token) {
+  token = Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
+  localStorage.setItem('couchhex-token', token);
+}
+$('name').value = localStorage.getItem('couchhex-name') || '';
+
+let st = null;
+let mode = null; // 'road' | 'settlement' | 'city' while choosing where to build
+let panel = null; // 'trade' | 'yop' | 'monopoly'
+const ui = { give: [0, 0, 0, 0, 0], want: [0, 0, 0, 0, 0], discard: [0, 0, 0, 0, 0], bankGive: null, bankGet: null, picks: [] };
+
+const conn = connect(token, (s) => {
+  const wasMine = st && isMyTurn(st);
+  const prevPhase = st && st.phase.kind;
+  st = s;
+  if (!isMyTurn(st) || st.phase.kind !== 'turn') mode = null;
+  if (!isMyTurn(st)) panel = null;
+  if (st.phase.kind !== 'discard') ui.discard = [0, 0, 0, 0, 0];
+  if (!wasMine && isMyTurn(st) && st.phase.kind !== 'lobby' && navigator.vibrate) navigator.vibrate(200);
+  render();
+}, toast);
+
+const send = (type, extra = {}) => conn.send({ type, ...extra });
+
+function isMyTurn(s) {
+  return s.me && s.current === s.me.index && !['lobby', 'game_over'].includes(s.phase.kind);
+}
+
+$('joinBtn').onclick = () => {
+  const name = $('name').value.trim();
+  if (!name) return toast('Enter a name');
+  localStorage.setItem('couchhex-name', name);
+  send('join', { name });
+};
+$('name').addEventListener('keydown', (e) => e.key === 'Enter' && $('joinBtn').click());
+
+// --------------------------------------------------------------- board
+
+function boardMode() {
+  if (!isMyTurn(st)) return null;
+  const ph = st.phase;
+  if (ph.kind === 'setup') return ph.need_road_from == null ? 'settlement' : 'road';
+  if (ph.kind === 'road_building') return 'road';
+  if (ph.kind === 'move_robber') return 'robber';
+  if (ph.kind === 'turn' && st.rolled) return mode;
+  return null;
+}
+
+function onPick(kind, id) {
+  const m = boardMode();
+  if (m === 'settlement' && kind === 'vertex') send('build_settlement', { vertex: id });
+  else if (m === 'city' && kind === 'vertex') send('build_city', { vertex: id });
+  else if (m === 'road' && kind === 'edge') send('build_road', { edge: id });
+  else if (m === 'robber' && kind === 'hex') send('move_robber', { hex: id });
+  else return;
+  mode = null;
+}
+
+// -------------------------------------------------------------- render
+
+function render() {
+  const me = st.me;
+  const ph = st.phase.kind;
+  const joined = !!me;
+  $('joinScreen').hidden = joined || ph !== 'lobby';
+  $('gameScreen').hidden = !joined && ph === 'lobby';
+  if (!joined && ph === 'lobby') return;
+
+  const m = boardMode();
+  const legal = me ? me.legal : {};
+  renderBoard($('board'), st, {
+    vertices: m === 'settlement' ? legal.settlements : m === 'city' ? legal.cities : [],
+    edges: m === 'road' ? legal.roads : [],
+    hexes: m === 'robber' ? legal.robber : [],
+    glowDice: true,
+    onPick,
+  });
+
+  if (!me) {
+    $('header').innerHTML = 'Spectating';
+    $('prompt').className = 'prompt';
+    $('prompt').innerHTML = `A game is in progress. ${statusText(st)}`;
+    const offline = st.players.map((p, i) => [p, i]).filter(([p]) => !p.connected);
+    $('controls').innerHTML = (offline.length
+      ? `<h3>Lost your seat?</h3><div class="row">${offline.map(([p, i]) =>
+          `<button data-act="claim" data-i="${i}">I'm ${esc(p.name)}</button>`).join('')}</div>`
+      : '') + `<h3>Players</h3>${othersHtml()}`;
+    return;
+  }
+
+  const p = st.players[me.index];
+  $('header').innerHTML = `<span class="dot" style="background:${p.color}"></span> ${esc(p.name)}
+    <span class="vp">${me.vp} VP</span>`;
+
+  const mine = isMyTurn(st);
+  $('prompt').className = 'prompt' + (mine || me.discard ? ' mine' : '');
+  $('prompt').innerHTML = promptText();
+
+  let c = '';
+  if (ph === 'lobby') {
+    c += `<p class="muted">You're in! Waiting for the game to start on the TV.</p>${othersHtml()}
+      <div class="row"><button class="secondary" data-act="leave">Leave</button></div>`;
+    $('controls').innerHTML = c;
+    return;
+  }
+
+  if (me.discard) c += discardPanel();
+  if (ph === 'steal' && mine) {
+    c += `<div class="row">${st.phase.candidates.map((i) =>
+      `<button data-act="steal" data-i="${i}">Rob ${esc(st.players[i].name)} (${st.players[i].cards} 🃏)</button>`).join('')}</div>`;
+  }
+  if (ph === 'turn' && mine) c += turnButtons();
+  if (panel === 'trade') c += tradePanel();
+  if (panel === 'yop' || panel === 'monopoly') c += pickPanel();
+  c += incomingTrade();
+
+  c += `<h3>Your hand</h3><div class="hand">${RES.map((r, i) =>
+    `<div class="rcard ${me.hand[i] ? '' : 'zero'}"><div class="i">${RES_ICON[r]}</div><div class="n">${me.hand[i]}</div></div>`).join('')}</div>`;
+  c += devCards();
+  c += `<h3>Players</h3>${othersHtml()}`;
+  c += `<h3>Costs</h3><div class="muted" style="font-size:14px;line-height:1.7">
+    Road: 🌲🧱 · Settlement: 🌲🧱🐑🌾 · City: 🌾🌾🪨🪨🪨 · Dev card: 🐑🌾🪨</div>`;
+  $('controls').innerHTML = c;
+}
+
+function promptText() {
+  const me = st.me;
+  const ph = st.phase;
+  const mine = isMyTurn(st);
+  if (me.discard) return `Rolled 7! Discard ${me.discard} cards.`;
+  if (!mine) return statusText(st);
+  switch (ph.kind) {
+    case 'setup': return ph.need_road_from == null ? 'Tap a spot to place your settlement.' : 'Tap an edge to place your road.';
+    case 'turn':
+      if (!st.rolled) return 'Your turn! Roll the dice.';
+      if (mode) return `Tap the board to place your ${mode}. <a href="#" data-act="mode" data-m="${mode}" style="color:inherit">Cancel</a>`;
+      return 'Your turn: build, trade, or end your turn.';
+    case 'discard': return 'Waiting for others to discard…';
+    case 'move_robber': return 'Tap a hex to move the robber.';
+    case 'steal': return 'Choose who to rob.';
+    case 'road_building': return `Tap to place a free road (${ph.left} left).`;
+  }
+  return statusText(st);
+}
+
+function turnButtons() {
+  const me = st.me;
+  if (!st.rolled) {
+    const knight = me.can_play_dev && me.dev.includes('knight');
+    return `<div class="row"><button data-act="roll" style="font-size:22px;padding:16px">🎲 Roll dice</button>
+      ${knight ? '<button class="secondary" data-act="play" data-card="knight">⚔️ Knight first</button>' : ''}</div>`;
+  }
+  const a = me.afford, l = me.legal;
+  const btn = (m, label, ok) =>
+    `<button data-act="mode" data-m="${m}" class="${mode === m ? 'active' : ''}" ${ok ? '' : 'disabled'}>${label}</button>`;
+  return `<div class="row">
+      ${btn('road', 'Road', a.road && l.roads.length)}
+      ${btn('settlement', 'Settlement', a.settlement && l.settlements.length)}
+      ${btn('city', 'City', a.city && l.cities.length)}
+    </div>
+    <div class="row">
+      <button data-act="buy_dev" ${a.dev ? '' : 'disabled'}>Buy dev card</button>
+      <button class="${panel === 'trade' ? 'active' : 'secondary'}" data-act="panel" data-p="trade">Trade</button>
+      <button class="danger" data-act="end">End turn</button>
+    </div>`;
+}
+
+function counter(name, arr, max) {
+  return `<div class="counter">${RES.map((r, i) => `<div class="c"><div>${RES_ICON[r]}</div><div class="v">${arr[i]}</div>
+    <button data-act="dec" data-k="${name}" data-i="${i}">−</button><button data-act="inc" data-k="${name}" data-i="${i}" ${max && arr[i] >= max[i] ? 'disabled' : ''}>+</button></div>`).join('')}</div>`;
+}
+
+function discardPanel() {
+  const me = st.me;
+  const n = ui.discard.reduce((a, b) => a + b, 0);
+  return `<div class="panel"><b>Choose ${me.discard} cards to discard</b> (${n}/${me.discard})
+    ${counter('discard', ui.discard, me.hand)}
+    <div class="row"><button data-act="discard" ${n === me.discard ? '' : 'disabled'}>Discard</button></div></div>`;
+}
+
+function tradePanel() {
+  const me = st.me;
+  const bg = ui.bankGive, bt = ui.bankGet;
+  const canBank = bg != null && bt != null && bg !== bt && me.hand[bg] >= me.ratios[bg] && st.bank[bt] > 0;
+  const own = st.trade && st.trade.from === me.index;
+  return `<div class="panel">
+    <b>Bank / port trade</b>
+    <div class="muted" style="margin:4px 0">Give:</div>
+    <div class="pick">${RES.map((r, i) => `<button data-act="bankgive" data-i="${i}" class="${bg === i ? 'active' : ''}" ${me.hand[i] >= me.ratios[i] ? '' : 'disabled'}>${RES_ICON[r]}<small>${me.ratios[i]}:1</small></button>`).join('')}</div>
+    <div class="muted" style="margin:4px 0">Get:</div>
+    <div class="pick">${RES.map((r, i) => `<button data-act="bankget" data-i="${i}" class="${bt === i ? 'active' : ''}">${RES_ICON[r]}</button>`).join('')}</div>
+    <div class="row"><button data-act="bank" ${canBank ? '' : 'disabled'}>Trade with bank</button></div>
+  </div>
+  <div class="panel">
+    <b>Offer to players</b>
+    <div class="muted" style="margin:4px 0">You give:</div>${counter('give', ui.give, me.hand)}
+    <div class="muted" style="margin:4px 0">You want:</div>${counter('want', ui.want)}
+    <div class="row">
+      <button data-act="offer">${own ? 'Update offer' : 'Make offer'}</button>
+      ${own ? '<button class="secondary" data-act="cancel_trade">Withdraw</button>' : ''}
+    </div>
+  </div>`;
+}
+
+function incomingTrade() {
+  const t = st.trade;
+  if (!t) return '';
+  const me = st.me;
+  const ht = (h) => RES.map((r, i) => (h[i] ? `${h[i]}${RES_ICON[r]}` : '')).filter(Boolean).join(' ');
+  if (t.from === me.index) {
+    return `<div class="panel">Your offer: give ${ht(t.give)} for ${ht(t.want)}. Waiting for someone to accept…
+      <div class="row"><button class="secondary" data-act="cancel_trade">Withdraw</button></div></div>`;
+  }
+  const ok = t.want.every((n, i) => me.hand[i] >= n);
+  return `<div class="panel"><b>${esc(st.players[t.from].name)}</b> gives ${ht(t.give)} and wants ${ht(t.want)}
+    <div class="row"><button data-act="accept_trade" ${ok ? '' : 'disabled'}>${ok ? 'Accept' : "You don't have that"}</button></div></div>`;
+}
+
+function pickPanel() {
+  const need = panel === 'yop' ? 2 : 1;
+  const title = panel === 'yop' ? 'Year of Plenty: pick 2 resources' : 'Monopoly: pick a resource';
+  return `<div class="panel"><b>${title}</b>
+    <div class="pick" style="margin-top:6px">${RES.map((r, i) => `<button data-act="pickres" data-i="${i}">${RES_ICON[r]}</button>`).join('')}</div>
+    <div style="margin-top:6px">Picked: ${ui.picks.map((i) => RES_ICON[RES[i]]).join(' ') || '<span class="muted">none</span>'}</div>
+    <div class="row"><button data-act="pickgo" ${ui.picks.length === need ? '' : 'disabled'}>Play</button>
+    <button class="secondary" data-act="panel" data-p="${panel}">Cancel</button></div></div>`;
+}
+
+function devCards() {
+  const me = st.me;
+  if (!me.dev.length && !me.dev_new.length) return '';
+  const card = (c, playable) => {
+    const canPlay = playable && c !== 'victory_point' && me.can_play_dev;
+    return `<div class="dev"><div class="t">${DEV_NAMES[c]}<small>${playable ? DEV_HELP[c] : 'Bought this turn: playable next turn.'}</small></div>
+      ${canPlay ? `<button data-act="play" data-card="${c}">Play</button>` : ''}</div>`;
+  };
+  return `<h3>Development cards</h3><div class="devlist">${me.dev.map((c) => card(c, true)).join('')}${me.dev_new.map((c) => card(c, false)).join('')}</div>`;
+}
+
+function othersHtml() {
+  return `<div class="others">${st.players.map((p, i) => `<div class="${i === st.current && st.phase.kind !== 'lobby' ? 'cur' : ''}">
+    <span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}
+    <span class="muted">${p.vp} VP · 🃏${p.cards} · 📜${p.dev_cards} · ⚔️${p.knights}</span></div>`).join('')}</div>`;
+}
+
+// ------------------------------------------------------------- actions
+
+document.body.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  const d = el.dataset;
+  const i = d.i != null ? +d.i : null;
+  switch (d.act) {
+    case 'leave': send('leave'); break;
+    case 'claim': send('claim', { seat: i }); break;
+    case 'roll': send('roll'); break;
+    case 'end': send('end_turn'); panel = null; break;
+    case 'buy_dev': send('buy_dev'); break;
+    case 'mode': mode = mode === d.m ? null : d.m; panel = null; break;
+    case 'panel': panel = panel === d.p ? null : d.p; ui.picks = []; mode = null; break;
+    case 'inc': ui[d.k][i]++; break;
+    case 'dec': ui[d.k][i] = Math.max(0, ui[d.k][i] - 1); break;
+    case 'discard': send('discard', { cards: ui.discard }); break;
+    case 'steal': send('steal', { victim: i }); break;
+    case 'bankgive': ui.bankGive = i; break;
+    case 'bankget': ui.bankGet = i; break;
+    case 'bank': send('bank_trade', { give: RES[ui.bankGive], get: RES[ui.bankGet] }); break;
+    case 'offer': send('offer_trade', { give: ui.give, want: ui.want }); break;
+    case 'cancel_trade': send('cancel_trade'); break;
+    case 'accept_trade': send('accept_trade'); break;
+    case 'play':
+      if (d.card === 'knight') send('play_knight');
+      else if (d.card === 'road_building') send('play_road_building');
+      else { panel = d.card === 'year_of_plenty' ? 'yop' : 'monopoly'; ui.picks = []; }
+      break;
+    case 'pickres': {
+      const need = panel === 'yop' ? 2 : 1;
+      ui.picks = [...ui.picks, i].slice(-need);
+      break;
+    }
+    case 'pickgo':
+      if (panel === 'yop') send('play_year_of_plenty', { a: RES[ui.picks[0]], b: RES[ui.picks[1]] });
+      else send('play_monopoly', { resource: RES[ui.picks[0]] });
+      panel = null; ui.picks = [];
+      break;
+  }
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couch Hex: Table</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="table">
+  <main>
+    <svg id="board"></svg>
+    <div id="lobby" class="overlay" hidden>
+      <h2>Couch Hex</h2>
+      <div>Scan to join on your phone</div>
+      <img class="qr" src="/qr.svg" alt="Join QR code">
+      <div class="url" id="url"></div>
+      <div class="lobby-players" id="lobbyPlayers"></div>
+      <button id="start">Start game</button>
+    </div>
+    <div id="over" class="overlay" hidden>
+      <h2 id="winner"></h2>
+      <div class="lobby-players" id="finalScores"></div>
+      <button id="again">New game</button>
+    </div>
+  </main>
+  <aside>
+    <h1>COUCH HEX</h1>
+    <div class="status" id="status"></div>
+    <button class="undo" id="undo" hidden></button>
+    <div class="dice" id="dice"></div>
+    <div id="players" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="trade"></div>
+    <div class="log" id="log"></div>
+    <div class="joinmini"><img src="/qr.svg" alt=""><div><div id="url2"></div><button class="secondary" id="newgame" style="margin-top:6px;padding:6px 10px;font-size:13px">New game</button></div></div>
+  </aside>
+</div>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let st = null;
+const conn = connect(null, (s) => { st = s; render(); }, toast);
+
+fetch('/info').then((r) => r.json()).then((i) => { $('url').textContent = i.join_url; $('url2').textContent = i.join_url; });
+$('start').onclick = () => conn.send({ type: 'start' });
+$('again').onclick = () => conn.send({ type: 'new_game' });
+$('undo').onclick = () => conn.send({ type: 'undo' });
+$('newgame').onclick = () => { if (confirm('Abandon this game and start a new one?')) conn.send({ type: 'new_game' }); };
+
+// keep the TV awake where supported
+if (navigator.wakeLock) {
+  const lock = () => navigator.wakeLock.request('screen').catch(() => {});
+  lock();
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock());
+}
+
+function render() {
+  renderBoard($('board'), st, { glowDice: true });
+  const ph = st.phase.kind;
+
+  $('lobby').hidden = ph !== 'lobby';
+  $('lobbyPlayers').innerHTML = st.players.length
+    ? st.players.map((p) => `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span>`).join('')
+    : '<span class="muted">No one yet</span>';
+  $('start').disabled = st.players.length < 2;
+  $('start').textContent = st.players.length < 2 ? 'Need 2+ players' : `Start game (${st.players.length} players)`;
+
+  $('over').hidden = ph !== 'game_over';
+  if (ph === 'game_over') {
+    $('winner').textContent = `🏆 ${st.players[st.phase.winner].name} wins!`;
+    $('finalScores').innerHTML = st.players
+      .map((p) => `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}: ${p.vp}</span>`).join('');
+  }
+
+  $('status').innerHTML = statusText(st);
+  $('undo').hidden = !st.undo || ph === 'lobby';
+  $('undo').textContent = st.undo ? `↩ Undo: ${st.undo}` : '';
+  $('dice').innerHTML = st.dice
+    ? `${diceSvg(st.dice[0])}${diceSvg(st.dice[1])}<span>${st.dice[0] + st.dice[1]}</span>`
+    : '';
+
+  $('players').innerHTML = st.players.map((p, i) => `
+    <div class="pcard ${i === st.current && ph !== 'lobby' ? 'current' : ''}" style="border-color:${p.color}">
+      <div class="top"><span>${esc(p.name)}${p.connected ? '' : ' <span class="muted">(offline)</span>'}</span><span>${p.vp} VP</span></div>
+      <div class="stats">
+        <span>🃏 ${p.cards}</span><span>📜 ${p.dev_cards}</span><span>⚔️ ${p.knights}</span><span>🛤️ ${p.road_length}</span>
+        ${st.longest_road === i ? '<span class="badge">Longest Road</span>' : ''}
+        ${st.largest_army === i ? '<span class="badge">Largest Army</span>' : ''}
+      </div>
+    </div>`).join('');
+
+  const t = st.trade;
+  $('trade').innerHTML = t ? `<div class="trade"><b>${esc(st.players[t.from].name)}</b> offers ${handText(t.give)} for ${handText(t.want)}</div>` : '';
+
+  $('log').innerHTML = st.log.slice(-14).map((l) => `<div>${esc(l)}</div>`).join('');
+}
+
+function handText(h) {
+  return RES.map((r, i) => (h[i] ? `${h[i]}${RES_ICON[r]}` : '')).filter(Boolean).join(' ');
+}
+</script>
+</body>
+</html>
